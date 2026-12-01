@@ -6,9 +6,9 @@
 
 import { createDisposableTempDir } from '@nordicsemiconductor/pc-nrfconnect-shared/main';
 import { dialog } from 'electron';
-import fs from 'fs';
 import { moveFile } from 'move-file';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 import shasum from 'shasum';
 
 import { inRenderer as appInstallProgress } from '../../ipc/appInstallProgress';

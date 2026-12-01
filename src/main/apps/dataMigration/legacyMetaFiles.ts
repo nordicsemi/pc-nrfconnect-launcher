@@ -8,8 +8,8 @@ import {
     type PackageJsonLegacyApp,
     parsePackageJsonLegacyApp,
 } from '@nordicsemiconductor/pc-nrfconnect-shared/main';
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 
 import { type Source } from '../../../common/sources';
 import { getAppsRootDir, getNodeModulesDir } from '../../config';

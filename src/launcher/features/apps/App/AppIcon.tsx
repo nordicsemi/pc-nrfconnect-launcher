@@ -5,7 +5,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import path from 'path';
+import path from 'node:path';
 
 import { type App, isInstalled } from '../../../../ipc/apps';
 import appCompatibilityWarning from '../../../util/appCompatibilityWarning';
