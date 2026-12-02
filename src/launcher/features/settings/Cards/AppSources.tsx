@@ -7,7 +7,6 @@
 import React from 'react';
 import Button from 'react-bootstrap/Button';
 import ButtonToolbar from 'react-bootstrap/ButtonToolbar';
-import { clipboard } from 'electron';
 
 import { useLauncherDispatch, useLauncherSelector } from '../../../util/hooks';
 import Card from '../../layout/Card';
@@ -45,7 +44,9 @@ export default () => {
                             <Button
                                 variant="outline-secondary"
                                 size="sm"
-                                onClick={() => clipboard.writeText(source.url)}
+                                onClick={() =>
+                                    navigator.clipboard.writeText(source.url)
+                                }
                                 title="Copy URL to clipboard"
                             >
                                 Copy URL
