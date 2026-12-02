@@ -19,8 +19,8 @@ import {
     safeStorage as safeStorageElectron,
 } from 'electron';
 import Store from 'electron-store';
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 
 import packageJson from '../../package.json';
 import * as apps from '../ipc/apps';

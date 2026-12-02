@@ -9,9 +9,9 @@ import {
     getJLinkState as getState,
     installJLink as install,
 } from '@nordicsemiconductor/nrf-jlink-js';
-import fs, { copyFileSync, mkdirSync, rmSync } from 'fs';
-import os from 'os';
-import path from 'path';
+import fs, { copyFileSync, mkdirSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 import { inRenderer } from '../ipc/jlinkProgress';
 import bundledJlinkVersion from './bundledJlink';

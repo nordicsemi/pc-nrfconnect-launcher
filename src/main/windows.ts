@@ -15,7 +15,7 @@ import {
     screen,
     type WebContents,
 } from 'electron';
-import { join } from 'path';
+import { join } from 'node:path';
 
 import packageJson from '../../package.json';
 import {

@@ -5,7 +5,7 @@
  */
 
 import { type SourceJson } from '@nordicsemiconductor/pc-nrfconnect-shared/main';
-import fs from 'fs/promises';
+import fs from 'node:fs/promises';
 
 import {
     allStandardSourceNames,

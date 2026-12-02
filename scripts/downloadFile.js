@@ -4,11 +4,11 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-const crypto = require('crypto');
-const fs = require('fs');
-const { mkdir, unlink } = require('fs/promises');
-const path = require('path');
-const { Writable } = require('stream');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const { mkdir, unlink } = require('node:fs/promises');
+const path = require('node:path');
+const { Writable } = require('node:stream');
 
 const downloadChecksumFile = async fileUrl => {
     console.log('Downloading checksum file', fileUrl);

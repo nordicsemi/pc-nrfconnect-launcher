@@ -5,8 +5,8 @@
  */
 
 import { app, dialog, Menu } from 'electron';
-import fs from 'fs';
-import os from 'os';
+import fs from 'node:fs';
+import os from 'node:os';
 
 import {
     getBundledAppInstalled,

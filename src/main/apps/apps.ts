@@ -7,7 +7,7 @@
 import { type InstalledDownloadableApp } from '@nordicsemiconductor/pc-nrfconnect-shared';
 import { type AppInfo } from '@nordicsemiconductor/pc-nrfconnect-shared/main';
 import { omit } from 'lodash';
-import path, { basename } from 'path';
+import path, { basename } from 'node:path';
 
 import { type Source, type SourceWithError } from '../../common/sources';
 import {
