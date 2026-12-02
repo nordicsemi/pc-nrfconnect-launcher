@@ -16,6 +16,9 @@ export default {
     'pc-nrfconnect-rssi': '1.5.0',
     'pc-nrfconnect-serial-terminal': '1.2.0',
     'pc-nrfconnect-toolchain-manager': '1.5.3',
+    // If an app is not listed above, the launcher can run any version of the app.
+
+    // `null` indicates, that an app is no longer supported at all by the launcher.
     'pc-nrfconnect-gettingstarted': null,
     'pc-nrfconnect-linkmonitor': null,
     'pc-nrfconnect-tracecollector-preview': null,
