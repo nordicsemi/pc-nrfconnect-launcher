@@ -64,7 +64,7 @@ const FilterDropdown1 = () => {
     }, [active]);
 
     return (
-        <div className="tw-relative" ref={wrapperRef}>
+        <div className="tw-preflight tw-relative" ref={wrapperRef}>
             <Button
                 variant="secondary"
                 size="lg"
@@ -74,7 +74,7 @@ const FilterDropdown1 = () => {
                 Filter
             </Button>
             {active && (
-                <div className="tw-absolute tw-mt-0.5 tw-flex tw-flex-col tw-overflow-hidden tw-border tw-border-solid tw-border-gray-300 tw-bg-white tw-py-2">
+                <div className="tw-absolute tw-top-full tw-translate-y-0.5 tw-border tw-border-solid tw-border-gray-300 tw-bg-white tw-py-2">
                     <Row className="tw-ml-0 tw-flex-nowrap">
                         <SourceFilter />
                         <StateFilter />
