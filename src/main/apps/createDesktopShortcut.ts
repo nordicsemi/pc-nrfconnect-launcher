@@ -6,7 +6,7 @@
 
 import { app as electronApp, shell } from 'electron';
 import Mustache from 'mustache';
-import path from 'path';
+import path from 'node:path';
 import { uuid } from 'short-uuid';
 
 import { OFFICIAL } from '../../common/sources';

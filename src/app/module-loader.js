@@ -5,8 +5,8 @@
  */
 
 /* eslint-disable no-underscore-dangle */
-import Module from 'module';
-import path from 'path';
+import Module from 'node:module';
+import path from 'node:path';
 
 const electronRemote = require('@electron/remote');
 

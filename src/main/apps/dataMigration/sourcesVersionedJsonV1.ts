@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import fs from 'fs';
+import fs from 'node:fs';
 
 import type { Source } from '../../../common/sources';
 import { readSchemedJsonFile, writeSchemedJsonFile } from '../../fileUtil';

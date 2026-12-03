@@ -4,12 +4,12 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { existsSync } from 'fs';
+import { existsSync } from 'node:fs';
 
 import { readSchemedJsonFile, writeSchemedJsonFile } from '../../fileUtil';
 import { migrateSourcesJson, oldSourcesJsonPath } from './migrateSourcesJson';
 
-jest.mock('fs');
+jest.mock('node:fs');
 jest.mock('../../fileUtil');
 
 describe('migrating sources.json', () => {

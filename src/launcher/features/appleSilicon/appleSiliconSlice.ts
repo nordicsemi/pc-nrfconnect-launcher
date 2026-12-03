@@ -5,7 +5,7 @@
  */
 
 import { createSlice } from '@reduxjs/toolkit';
-import os from 'os';
+import os from 'node:os';
 
 import { getDoNotShowAppleSiliconWarning } from '../../../common/persistedStore';
 import type { RootState } from '../../store';

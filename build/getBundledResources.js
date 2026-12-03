@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-const { rmSync } = require('fs');
-const path = require('path');
+const { rmSync } = require('node:fs');
+const path = require('node:path');
 const { default: bundleApps } = require('./bundleApps');
 const { default: getJlink } = require('./getJlink');
 
