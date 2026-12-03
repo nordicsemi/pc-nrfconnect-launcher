@@ -5,7 +5,7 @@
  */
 
 import { app } from 'electron';
-import path from 'path';
+import path from 'node:path';
 
 import { logger } from '../log';
 import { registerLinuxAppImageProtocolClient } from './registerLinuxProtocolClient';

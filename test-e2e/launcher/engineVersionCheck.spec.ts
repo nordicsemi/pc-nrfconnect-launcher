@@ -10,8 +10,8 @@ import {
     type Page,
     test,
 } from '@playwright/test';
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 
 import launchFirstApp from '../launchFirstApp';
 import { setup, teardown } from '../setupTestApp';

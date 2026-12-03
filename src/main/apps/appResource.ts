@@ -5,7 +5,7 @@
  */
 
 import { type AppInfo } from '@nordicsemiconductor/pc-nrfconnect-shared/main';
-import path from 'path';
+import path from 'node:path';
 
 import type { SourceName } from '../../common/sources';
 import type { AppSpec } from '../../ipc/apps';

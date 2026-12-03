@@ -8,8 +8,8 @@ import {
     type AppInfo,
     parsePackageJsonLegacyApp,
 } from '@nordicsemiconductor/pc-nrfconnect-shared/main';
-import fs from 'fs';
-import path, { basename } from 'path';
+import fs from 'node:fs';
+import path, { basename } from 'node:path';
 
 import { LOCAL, type Source, type SourceName } from '../../common/sources';
 import {

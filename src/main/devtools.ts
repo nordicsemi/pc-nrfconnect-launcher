@@ -7,8 +7,8 @@
 import { app, session } from 'electron';
 import type { REDUX_DEVTOOLS } from 'electron-devtools-installer';
 import installExtension from 'electron-devtools-installer';
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 
 import argv from './argv';
 

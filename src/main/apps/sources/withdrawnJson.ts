@@ -9,7 +9,7 @@ import {
     type WithdrawnJson,
     withdrawnJsonSchema,
 } from '@nordicsemiconductor/pc-nrfconnect-shared/main';
-import path from 'path';
+import path from 'node:path';
 
 import { type Source } from '../../../common/sources';
 import { getAppsRootDir } from '../../config';

@@ -8,7 +8,7 @@ import {
     getJlinkCompatibility,
     NrfutilSandbox,
 } from '@nordicsemiconductor/pc-nrfconnect-shared/nrfutil';
-import { inspect } from 'util';
+import { inspect } from 'node:util';
 
 import { type LaunchableApp } from '../../ipc/apps';
 import { createDownloadableTestApp } from '../../test/testFixtures';

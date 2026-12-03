@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-const fs = require('fs');
-const path = require('path');
+const fs = require('node:fs');
+const path = require('node:path');
 const downloadFile = require('./downloadFile');
 
 // This function is currently a copy from nrfutil/sandbox.ts in shared.
