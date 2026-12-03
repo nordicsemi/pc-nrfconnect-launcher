@@ -7,6 +7,8 @@
 import React from 'react';
 import Form from 'react-bootstrap/Form';
 
+import Checkbox from './Checkbox';
+
 const CheckboxFilterEntry: React.FC<{
     label: string;
     checked: boolean;
@@ -30,10 +32,10 @@ const NewCheckboxFilterEntry: React.FC<{
     onChange: React.ChangeEventHandler<HTMLInputElement>;
 }> = ({ label, checked, onChange }) => (
     <div className="tw-mx-4 tw-flex tw-items-center tw-gap-2 tw-py-1 tw-pr-6">
-        <input
-            type="checkbox"
+        <Checkbox
             id={`cb-${label.toLowerCase()}`}
-            className="tw-m-0 tw-h-4 tw-w-4 tw-shrink-0 checked:tw-accent-nordicBlue-700"
+            className="tw-shrink-0"
+            size="lg"
             checked={checked}
             onChange={onChange}
         />

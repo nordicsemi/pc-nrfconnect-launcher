@@ -87,7 +87,7 @@ const FilterDropdown1 = () => {
 
 export default () => (
     <div className="filterbox tw-inline-flex tw-w-full tw-gap-3">
-        <FilterDropdown />
+        <FilterDropdown1 />
         <NameFilter />
         <div className="tw-flex-auto" />
         <UpdateAllApps />
