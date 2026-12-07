@@ -7,10 +7,11 @@ because it is so minor that the users will rarely care about them.
 It is still helpful that we collect them, e.g. so that we can check them when
 release the new version.
 
-## Unreleased
+## 6.0.0
 
 ### Changed
 
+- #1345: Upgrade to Electron 45
 - #1338: Update `tar-fs` and `electron-updater`.
 - #1332: Refactor NameFilter without react-bootstrap. No visual changes.
 - #1347: Update shared version to v266
