@@ -49,6 +49,7 @@ const determineBearer = (url: string) => {
 type DownloadOptions = {
     app?: AppSpec;
     bearer?: string;
+    signal?: AbortSignal;
 };
 
 const withProgressReported = (
@@ -72,8 +73,12 @@ const withProgressReported = (
     return new Response(stream);
 };
 
-const request = async (url: string, { bearer, app }: DownloadOptions = {}) => {
-    await ensureNetworkIsInitialised();
+const request = async (
+    url: string,
+    { bearer, app, signal }: DownloadOptions = {},
+) => {
+    await ensureNetworkIsInitialised(signal);
+    if (signal?.aborted) throw new Error('Request was aborted');
 
     const effectiveUrl = determineDownloadUrl(url, getUseChineseAppServer());
     try {
@@ -87,6 +92,7 @@ const request = async (url: string, { bearer, app }: DownloadOptions = {}) => {
                     ? { authorization: `Bearer ${effectiveBearer}` }
                     : {}),
             },
+            signal,
         });
 
         const contentLength = response.headers.get('content-length');
@@ -140,10 +146,10 @@ export const getArtifactoryTokenInformation = async (token: string) =>
     );
 
 let networkIsInitialised = false;
-const ensureNetworkIsInitialised = async () => {
+const ensureNetworkIsInitialised = async (signal?: AbortSignal) => {
     if (networkIsInitialised) return;
 
-    await doNetworkRequestToCheckForProxyAuthentication();
+    await doNetworkRequestToCheckForProxyAuthentication(signal);
     networkIsInitialised = true;
 };
 
@@ -151,19 +157,20 @@ const ensureNetworkIsInitialised = async () => {
    event is not always emitted correctly to the electron app when using the
    fetch API. So we first do a request to a known location and if that
    requires a proxy login, request that from the user */
-const doNetworkRequestToCheckForProxyAuthentication = () =>
+const doNetworkRequestToCheckForProxyAuthentication = (signal?: AbortSignal) =>
     new Promise<void>((resolve, reject) => {
         const req = net.request({
             url: artifactoryPingUrl,
             session: sharedSession(),
         });
+        signal?.addEventListener('abort', () => req.abort());
         req.setHeader('pragma', 'no-cache');
 
         req.on('response', res => {
+            res.on('end', () => resolve());
             res.on('data', () => {
                 /* do nothing, handler is only needed to consume all data */
             });
-            res.on('end', () => resolve());
             res.on('error', () => reject(new Error('We seem to be offline')));
         });
         req.on('login', handleLoginRequest);

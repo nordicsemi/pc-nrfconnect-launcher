@@ -21,6 +21,7 @@ import {
     successfulInstall,
 } from '../../ipc/apps';
 import { getAppsLocalDir, getAppsRootDir } from '../config';
+import describeError from '../describeError';
 import { deleteFile, listFiles, untar } from '../fileUtil';
 import { mkdir } from '../mkdir';
 import { downloadFractionName, downloadToFile } from '../net';
@@ -245,14 +246,26 @@ const download = async (app: AppSpec, version?: string) => {
         ...sandboxFractionNames(versionToInstall.nrfutilModules),
     ]);
 
-    await Promise.all([
-        downloadToFile(tarballUrl, packageFilePath, { app }),
-        ...assertPreparedNrfutilModules(
-            app,
-            versionToInstall.nrfutilModules,
-            versionToInstall.nrfutilCore,
-        ),
-    ]);
+    const controller = new AbortController();
+    try {
+        await Promise.all([
+            downloadToFile(tarballUrl, packageFilePath, {
+                app,
+                signal: controller.signal,
+            }),
+            ...assertPreparedNrfutilModules(
+                app,
+                controller,
+                versionToInstall.nrfutilModules,
+                versionToInstall.nrfutilCore,
+            ),
+        ]);
+    } catch (error) {
+        controller.abort();
+        throw new Error(
+            `Failed to download app ${app.name}\n${describeError(error)}`,
+        );
+    }
     verifyShasum(packageFilePath, versionToInstall.shasum);
 
     return {

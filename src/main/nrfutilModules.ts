@@ -66,6 +66,7 @@ const cachedSandbox = (
 
 const preparedSandbox = (
     app: AppSpec,
+    controller: AbortController,
     moduleName: string,
     moduleVersion: NrfutilModuleVersion,
     nrfutilCore?: NrfutilModuleVersion,
@@ -103,6 +104,7 @@ const preparedSandbox = (
                 cached.lastProgress = progress;
             }
         },
+        controller,
     );
 
     promisedSandbox.finally(() => sandboxesCache.delete(key));
@@ -112,13 +114,20 @@ const preparedSandbox = (
 };
 export const assertPreparedNrfutilModules = (
     app: AppSpec,
+    controller: AbortController,
     nrfutilModules: NrfutilModules = {},
     nrfutilCore: NrfutilModuleVersion | undefined = undefined,
 ) =>
     Object.entries(nrfutilModules).map(
         ([moduleName, [moduleVersion]]) =>
             cachedSandbox(app, moduleName, moduleVersion, nrfutilCore) ??
-            preparedSandbox(app, moduleName, moduleVersion, nrfutilCore),
+            preparedSandbox(
+                app,
+                controller,
+                moduleName,
+                moduleVersion,
+                nrfutilCore,
+            ),
     );
 
 export const sandboxFractionNames = (nrfutilModules: NrfutilModules = {}) =>
