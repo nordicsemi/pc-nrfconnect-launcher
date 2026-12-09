@@ -10,11 +10,12 @@ import { configureStore } from '@reduxjs/toolkit';
 import { render } from '@testing-library/react';
 import { type Action } from 'redux';
 
+import type store from '../launcher/store';
 import { reducer } from '../launcher/store';
 
-type Store = ReturnType<typeof preparedStore>;
+type Store = typeof store;
 
-export const preparedStore = (actions: Action[] = []) => {
+export const preparedStore = (actions: Action[] = []): Store => {
     const store = configureStore({
         reducer,
         middleware: getDefaultMiddleware =>
