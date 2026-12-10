@@ -18,6 +18,16 @@ export { LOCAL, OFFICIAL, type SourceName };
 export const allStandardSourceNames: SourceName[] = [OFFICIAL, LOCAL];
 
 export type SourceUrl = UrlString;
+
+export const validateSourceName = (name: string): string | undefined => {
+    if (name.length === 0) return 'Empty name';
+    if (name.includes('\0')) return 'Contains a null byte';
+    if (/[/\\:]/.test(name)) return 'Contains path elements: "/", "\\" or ":"';
+    if (/[%]/.test(name)) return 'Contains "%", likely path encoding';
+    if (name === '.' || name === '..') return 'Is a relative path segment';
+    return undefined;
+};
+
 export type Source = { name: SourceName; url: SourceUrl };
 
 export type SourceWithError = { source: Source; reason?: string };
