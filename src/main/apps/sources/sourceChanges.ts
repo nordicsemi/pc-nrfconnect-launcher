@@ -8,6 +8,7 @@ import { type SourceJson } from '@nordicsemiconductor/pc-nrfconnect-shared/main'
 import fs from 'node:fs/promises';
 
 import {
+    allStandardSourceNames,
     type Source,
     type SourceName,
     type SourceUrl,
@@ -83,11 +84,21 @@ export const addSource = async (url: SourceUrl): Promise<AddSourceResult> => {
     return { type: 'success', source, apps };
 };
 
+const isRemovableSource = (
+    sourceName?: SourceName,
+): sourceName is SourceName => {
+    if (!sourceName || allStandardSourceNames.includes(sourceName)) {
+        throw new Error('The official or local source shall not be removed.');
+    }
+
+    return true;
+};
+
 const removeSourceDirectory = (sourceName: SourceName) =>
     fs.rm(getAppsRootDir(sourceName), { recursive: true, force: true });
 
 export const removeSource = async (sourceName?: SourceName) => {
-    if (sourceName && validateSourceName(sourceName).invalidReason) {
+    if (isRemovableSource(sourceName)) {
         await removeSourceDirectory(sourceName);
 
         removeFromSourceList(sourceName);
