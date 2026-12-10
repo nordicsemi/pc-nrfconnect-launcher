@@ -8,11 +8,10 @@ import { type SourceJson } from '@nordicsemiconductor/pc-nrfconnect-shared/main'
 import fs from 'node:fs/promises';
 
 import {
-    allStandardSourceNames,
-    OFFICIAL,
     type Source,
     type SourceName,
     type SourceUrl,
+    validateSourceName,
 } from '../../../common/sources';
 import { type AddSourceResult } from '../../../ipc/sources';
 import { getAppsRootDir } from '../../config';
@@ -49,8 +48,18 @@ export const addSource = async (url: SourceUrl): Promise<AddSourceResult> => {
     }
     const { source, sourceJson } = downloadResult;
 
-    if (source.name === OFFICIAL) {
-        return { type: 'error', errorType: 'Official sources cannot be added' };
+    const validateSource = validateSourceName(source.name);
+    if (validateSource.isStandard)
+        return {
+            type: 'error',
+            errorType: 'Standard sources cannot be overwritten',
+        };
+    if (validateSource.invalidReason) {
+        return {
+            type: 'error',
+            errorType: 'Source has invalid name elements',
+            invalidReason: validateSource.invalidReason,
+        };
     }
 
     const existingSource = getSource(source.name);
@@ -74,21 +83,11 @@ export const addSource = async (url: SourceUrl): Promise<AddSourceResult> => {
     return { type: 'success', source, apps };
 };
 
-const isRemovableSource = (
-    sourceName?: SourceName,
-): sourceName is SourceName => {
-    if (!sourceName || allStandardSourceNames.includes(sourceName)) {
-        throw new Error('The official or local source shall not be removed.');
-    }
-
-    return true;
-};
-
 const removeSourceDirectory = (sourceName: SourceName) =>
     fs.rm(getAppsRootDir(sourceName), { recursive: true, force: true });
 
 export const removeSource = async (sourceName?: SourceName) => {
-    if (isRemovableSource(sourceName)) {
+    if (sourceName && validateSourceName(sourceName).invalidReason) {
         await removeSourceDirectory(sourceName);
 
         removeFromSourceList(sourceName);

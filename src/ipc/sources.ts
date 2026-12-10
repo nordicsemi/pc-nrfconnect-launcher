@@ -33,13 +33,19 @@ export type AddSourceError =
       }
     | {
           type: 'error';
-          errorType: 'Official sources cannot be added';
+          errorType: 'Standard sources cannot be overwritten';
       }
     | {
           type: 'error';
           errorType: 'Source already exists';
           existingSource: Source;
+      }
+    | {
+          type: 'error';
+          errorType: 'Source has invalid name elements';
+          invalidReason: string;
       };
+
 export type AddSourceSuccess = {
     type: 'success';
     source: Source;
