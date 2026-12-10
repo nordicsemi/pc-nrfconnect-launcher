@@ -4,28 +4,37 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { validateSourceName } from './sources';
+import { allStandardSourceNames, validateSourceName } from './sources';
 
 describe('validateSourceName', () => {
-    it.each(['official', 'my-source', 'my_source', 'source.v2', 'foo..bar'])(
+    it.each(['a-name', 'a_name', 'source.v2', 'a..source'])(
         'accepts "%s"',
         name => {
-            expect(validateSourceName(name)).toBeUndefined();
+            const validation = validateSourceName(name);
+            expect(validation.invalidReason).toBeFalsy();
+            expect(validation.clampedName).toEqual(name);
+            expect(validation.originalName).toEqual(name);
         },
     );
 
-    it.each([
-        '',
-        '.',
-        '..',
-        'a/b',
-        '/abs',
-        'a\\b',
-        '..\\x',
-        'C:',
-        'a\0b',
-        '%2e%2e',
-    ])('rejects %j', name => {
-        expect(validateSourceName(name)).toBeDefined();
-    });
+    it.each(['a/b', '/abs', 'a\\b', '..\\x', '../x', 'C:x', 'a\0b', '%2e%2e'])(
+        'rejects %j',
+        name => {
+            const validation = validateSourceName(name);
+            expect(validation.invalidReason).toBeTruthy();
+            expect(validation.clampedName).not.toMatch(/[/\\:%\0]/);
+            expect(validation.clampedName).toMatch(/_clamped$/);
+            expect(validation.originalName).toEqual(name);
+        },
+    );
+
+    it.each(['', '.', '..'].concat(allStandardSourceNames))(
+        'rejects %j',
+        name => {
+            const validation = validateSourceName(name);
+            expect(validation.invalidReason).toBeTruthy();
+            expect(validation.clampedName).toMatch(/^invalid-source-.*/);
+            expect(validation.originalName).toEqual(name);
+        },
+    );
 });

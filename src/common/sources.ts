@@ -19,13 +19,49 @@ export const allStandardSourceNames: SourceName[] = [OFFICIAL, LOCAL];
 
 export type SourceUrl = UrlString;
 
-export const validateSourceName = (name: string): string | undefined => {
-    if (name.length === 0) return 'Empty name';
-    if (name.includes('\0')) return 'Contains a null byte';
-    if (/[/\\:]/.test(name)) return 'Contains path elements: "/", "\\" or ":"';
-    if (/[%]/.test(name)) return 'Contains "%", likely path encoding';
-    if (name === '.' || name === '..') return 'Is a relative path segment';
-    return undefined;
+export type validatedSource = {
+    originalName: string;
+    clampedName: string;
+    invalidReason: string | null;
+    isStandard: boolean;
+};
+
+export const validateSourceName = (name: string): validatedSource => {
+    let invalidReason: string | null = null;
+    let clampedName: string | undefined;
+    let isStandard: boolean = false;
+
+    if (name.length === 0) {
+        invalidReason = 'Empty name';
+        clampedName = `invalid-source-empty-${Math.random().toString(36).slice(2, 9)}`;
+    } else if (name === '.' || name === '..') {
+        invalidReason = 'Is a relative path segment';
+        clampedName = `invalid-source-path-${Math.random().toString(36).slice(2, 9)}`;
+    } else if (allStandardSourceNames.includes(name)) {
+        invalidReason = 'Uses standard source name: '.concat(name);
+        isStandard = true;
+        clampedName = `invalid-source-standard-${Math.random().toString(36).slice(2, 9)}`;
+    } else {
+        const contains: string[] = [];
+        if (name.includes('\0')) contains.push('null byte');
+        if (name.includes('\\')) contains.push('path separator "\\"');
+        if (name.includes('/')) contains.push('path separator "/"');
+        if (name.includes(':')) contains.push('drive separator ":"');
+        if (/%(?:25)?(?:2e|2f|5c|00)/i.test(name))
+            contains.push('encoded path characters');
+
+        if (contains.length > 0) {
+            invalidReason = 'Contains: '.concat(contains.join(', '));
+            clampedName = [...name]
+                .filter(c => (/[/\\:%\0]/.test(c) ? '' : c))
+                .join('')
+                .concat('_clamped');
+        }
+    }
+
+    clampedName = clampedName ?? name;
+
+    return { originalName: name, clampedName, invalidReason, isStandard };
 };
 
 export type Source = { name: SourceName; url: SourceUrl };
