@@ -38,7 +38,7 @@ const showError = (url: string, addSourceError: AddSourceError): AnyAction => {
             );
         case 'Source has invalid name':
             return ErrorDialogActions.showDialog(
-                `The url \`${url}\` points to an invalid source path.`,
+                `The url \`${url}\` points to a source with an invalid name: ${addSourceError.invalidReason}.`,
             );
         case 'Source already exists':
             return ErrorDialogActions.showDialog(

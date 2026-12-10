@@ -19,13 +19,13 @@ export const allStandardSourceNames: SourceName[] = [OFFICIAL, LOCAL];
 
 export type SourceUrl = UrlString;
 
-export type validatedSource = {
+export type ValidatedSource = {
     name: string;
     invalidReason: string | null;
     isOfficial: boolean;
 };
 
-export const validateSourceName = (name: string): validatedSource => {
+export const validateSourceName = (name: string): ValidatedSource => {
     let invalidReason: string | null = null;
     let isOfficial: boolean = false;
 

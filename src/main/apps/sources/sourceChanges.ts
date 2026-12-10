@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
+import { logger } from '@nordicsemiconductor/pc-nrfconnect-shared';
 import { type SourceJson } from '@nordicsemiconductor/pc-nrfconnect-shared/main';
 import fs from 'node:fs/promises';
 
@@ -49,17 +50,19 @@ export const addSource = async (url: SourceUrl): Promise<AddSourceResult> => {
     }
     const { source, sourceJson } = downloadResult;
 
-    const validateSource = validateSourceName(source.name);
-    if (validateSource.isOfficial)
+    const validation = validateSourceName(source.name);
+    if (validation.isOfficial)
         return {
             type: 'error',
             errorType: 'Official sources cannot be added',
         };
-    if (validateSource.invalidReason) {
+
+    if (validation.invalidReason) {
+        logger.warn(`Source has invalid name: ${validation.invalidReason}`);
         return {
             type: 'error',
             errorType: 'Source has invalid name',
-            invalidReason: validateSource.invalidReason,
+            invalidReason: validation.invalidReason,
         };
     }
 
