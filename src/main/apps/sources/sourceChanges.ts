@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { logger } from '@nordicsemiconductor/pc-nrfconnect-shared';
 import { type SourceJson } from '@nordicsemiconductor/pc-nrfconnect-shared/main';
 import fs from 'node:fs/promises';
 
@@ -18,6 +17,7 @@ import {
 import { type AddSourceResult } from '../../../ipc/sources';
 import { getAppsRootDir } from '../../config';
 import describeError from '../../describeError';
+import { logger } from '../../log';
 import { addDownloadAppData } from '../app';
 import { downloadAppInfos } from '../apps';
 import { downloadSourceJson, writeSourceJson } from './sourceJson';
