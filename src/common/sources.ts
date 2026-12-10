@@ -18,6 +18,29 @@ export { LOCAL, OFFICIAL, type SourceName };
 export const allStandardSourceNames: SourceName[] = [OFFICIAL, LOCAL];
 
 export type SourceUrl = UrlString;
+
+export type ValidatedSource = {
+    name: string;
+    invalidReason: string | null;
+    isOfficial: boolean;
+};
+
+export const validateSourceName = (name: string): ValidatedSource => {
+    let invalidReason: string | null = null;
+    let isOfficial: boolean = false;
+
+    if (name.length === 0) {
+        invalidReason = 'Empty name';
+    } else if (name === OFFICIAL) {
+        invalidReason = 'Uses official source name';
+        isOfficial = true;
+    } else if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) {
+        invalidReason = 'Contains illegal name elements';
+    }
+
+    return { name, invalidReason, isOfficial };
+};
+
 export type Source = { name: SourceName; url: SourceUrl };
 
 export type SourceWithError = { source: Source; reason?: string };

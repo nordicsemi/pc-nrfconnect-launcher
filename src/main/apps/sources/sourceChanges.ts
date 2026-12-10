@@ -9,14 +9,15 @@ import fs from 'node:fs/promises';
 
 import {
     allStandardSourceNames,
-    OFFICIAL,
     type Source,
     type SourceName,
     type SourceUrl,
+    validateSourceName,
 } from '../../../common/sources';
 import { type AddSourceResult } from '../../../ipc/sources';
 import { getAppsRootDir } from '../../config';
 import describeError from '../../describeError';
+import { logger } from '../../log';
 import { addDownloadAppData } from '../app';
 import { downloadAppInfos } from '../apps';
 import { downloadSourceJson, writeSourceJson } from './sourceJson';
@@ -49,8 +50,20 @@ export const addSource = async (url: SourceUrl): Promise<AddSourceResult> => {
     }
     const { source, sourceJson } = downloadResult;
 
-    if (source.name === OFFICIAL) {
-        return { type: 'error', errorType: 'Official sources cannot be added' };
+    const validation = validateSourceName(source.name);
+    if (validation.isOfficial)
+        return {
+            type: 'error',
+            errorType: 'Official sources cannot be added',
+        };
+
+    if (validation.invalidReason) {
+        logger.warn(`Source has invalid name: ${validation.invalidReason}`);
+        return {
+            type: 'error',
+            errorType: 'Source has invalid name',
+            invalidReason: validation.invalidReason,
+        };
     }
 
     const existingSource = getSource(source.name);

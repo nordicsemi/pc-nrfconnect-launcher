@@ -18,6 +18,9 @@ release the new version.
 
 ### Fixed
 
+- #1349 Validate source names: a name must start with a letter or digit and may
+  contain only letters, digits, `.`, `_` and `-`. Sources with other names are
+  rejected when added.
 - #1338: Tar extraction now clamps archive entries that could write outside the
   target folder: absolute paths, `..` segments, and links (symlinks and
   hardlinks) that point outside it or are used as a parent folder.

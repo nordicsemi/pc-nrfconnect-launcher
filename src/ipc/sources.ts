@@ -39,7 +39,13 @@ export type AddSourceError =
           type: 'error';
           errorType: 'Source already exists';
           existingSource: Source;
+      }
+    | {
+          type: 'error';
+          errorType: 'Source has invalid name';
+          invalidReason: string;
       };
+
 export type AddSourceSuccess = {
     type: 'success';
     source: Source;
