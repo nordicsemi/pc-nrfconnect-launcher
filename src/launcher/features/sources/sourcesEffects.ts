@@ -32,9 +32,9 @@ import {
 
 const showError = (url: string, addSourceError: AddSourceError): AnyAction => {
     switch (addSourceError.errorType) {
-        case 'Official sources cannot be overwritten':
+        case 'Official sources cannot be added':
             return ErrorDialogActions.showDialog(
-                `The url \`${url}\` points to a official source which cannot be added again.`,
+                `The url \`${url}\` points to the official source and that cannot be added again.`,
             );
         case 'Source has invalid name':
             return ErrorDialogActions.showDialog(

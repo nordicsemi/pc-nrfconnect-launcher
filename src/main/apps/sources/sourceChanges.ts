@@ -53,7 +53,7 @@ export const addSource = async (url: SourceUrl): Promise<AddSourceResult> => {
     if (validateSource.isOfficial)
         return {
             type: 'error',
-            errorType: 'Official sources cannot be overwritten',
+            errorType: 'Official sources cannot be added',
         };
     if (validateSource.invalidReason) {
         return {
