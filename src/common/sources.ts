@@ -20,48 +20,25 @@ export const allStandardSourceNames: SourceName[] = [OFFICIAL, LOCAL];
 export type SourceUrl = UrlString;
 
 export type validatedSource = {
-    originalName: string;
-    clampedName: string;
+    name: string;
     invalidReason: string | null;
-    isStandard: boolean;
+    isOfficial: boolean;
 };
 
 export const validateSourceName = (name: string): validatedSource => {
     let invalidReason: string | null = null;
-    let clampedName: string | undefined;
-    let isStandard: boolean = false;
+    let isOfficial: boolean = false;
 
     if (name.length === 0) {
         invalidReason = 'Empty name';
-        clampedName = `invalid-source-empty-${Math.random().toString(36).slice(2, 9)}`;
-    } else if (name === '.' || name === '..') {
-        invalidReason = 'Is a relative path segment';
-        clampedName = `invalid-source-path-${Math.random().toString(36).slice(2, 9)}`;
-    } else if (allStandardSourceNames.includes(name)) {
-        invalidReason = 'Uses standard source name: '.concat(name);
-        isStandard = true;
-        clampedName = `invalid-source-standard-${Math.random().toString(36).slice(2, 9)}`;
-    } else {
-        const contains: string[] = [];
-        if (name.includes('\0')) contains.push('null byte');
-        if (name.includes('\\')) contains.push('path separator "\\"');
-        if (name.includes('/')) contains.push('path separator "/"');
-        if (name.includes(':')) contains.push('drive separator ":"');
-        if (/%(?:25)?(?:2e|2f|5c|00)/i.test(name))
-            contains.push('encoded path characters');
-
-        if (contains.length > 0) {
-            invalidReason = 'Contains: '.concat(contains.join(', '));
-            clampedName = [...name]
-                .filter(c => (/[/\\:%\0]/.test(c) ? '' : c))
-                .join('')
-                .concat('_clamped');
-        }
+    } else if (name === OFFICIAL) {
+        invalidReason = 'Uses official source name';
+        isOfficial = true;
+    } else if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) {
+        invalidReason = 'Contains illegal name elements';
     }
 
-    clampedName = clampedName ?? name;
-
-    return { originalName: name, clampedName, invalidReason, isStandard };
+    return { name, invalidReason, isOfficial };
 };
 
 export type Source = { name: SourceName; url: SourceUrl };

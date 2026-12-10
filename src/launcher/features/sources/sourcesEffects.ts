@@ -32,13 +32,13 @@ import {
 
 const showError = (url: string, addSourceError: AddSourceError): AnyAction => {
     switch (addSourceError.errorType) {
-        case 'Standard sources cannot be overwritten':
+        case 'Official sources cannot be overwritten':
             return ErrorDialogActions.showDialog(
-                `The url \`${url}\` points to a standar or official source which cannot be added again.`,
+                `The url \`${url}\` points to a official source which cannot be added again.`,
             );
-        case 'Source has invalid name elements':
+        case 'Source has invalid name':
             return ErrorDialogActions.showDialog(
-                `The url \`${url}\` points to an illegal or malicious source path.`,
+                `The url \`${url}\` points to an invalid source path.`,
             );
         case 'Source already exists':
             return ErrorDialogActions.showDialog(

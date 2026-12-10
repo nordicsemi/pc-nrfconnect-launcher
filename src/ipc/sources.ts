@@ -33,7 +33,7 @@ export type AddSourceError =
       }
     | {
           type: 'error';
-          errorType: 'Standard sources cannot be overwritten';
+          errorType: 'Official sources cannot be overwritten';
       }
     | {
           type: 'error';
@@ -42,7 +42,7 @@ export type AddSourceError =
       }
     | {
           type: 'error';
-          errorType: 'Source has invalid name elements';
+          errorType: 'Source has invalid name';
           invalidReason: string;
       };
 

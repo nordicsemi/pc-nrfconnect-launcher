@@ -49,15 +49,15 @@ export const addSource = async (url: SourceUrl): Promise<AddSourceResult> => {
     const { source, sourceJson } = downloadResult;
 
     const validateSource = validateSourceName(source.name);
-    if (validateSource.isStandard)
+    if (validateSource.isOfficial)
         return {
             type: 'error',
-            errorType: 'Standard sources cannot be overwritten',
+            errorType: 'Official sources cannot be overwritten',
         };
     if (validateSource.invalidReason) {
         return {
             type: 'error',
-            errorType: 'Source has invalid name elements',
+            errorType: 'Source has invalid name',
             invalidReason: validateSource.invalidReason,
         };
     }
