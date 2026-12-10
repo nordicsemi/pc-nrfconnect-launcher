@@ -16,8 +16,11 @@ import {
     appExists,
     type AppSpec,
     type DownloadableApp,
+    failedDownloadableAppInstall,
     failureReadingFile,
+    type InstallDownloadableAppResult,
     type InstallResult,
+    successfulDownloadableAppInstall,
     successfulInstall,
 } from '../../ipc/apps';
 import { getAppsLocalDir, getAppsRootDir } from '../config';
@@ -293,31 +296,50 @@ const addInstallMetaData = (
 export const installDownloadableApp = async (
     app: DownloadableApp,
     version?: string,
-) => {
-    const { packageFilePath, checksum, publishTimestamp } = await download(
-        app,
-        version,
-    );
+): Promise<InstallDownloadableAppResult> => {
+    try {
+        const { packageFilePath, checksum, publishTimestamp } = await download(
+            app,
+            version,
+        );
 
-    if (isInstalled(app)) {
-        await removeDownloadableApp(app);
+        if (isInstalled(app)) {
+            await removeDownloadableApp(app);
+        }
+
+        await installDownloadableAppCore(
+            app,
+            packageFilePath,
+            checksum,
+            publishTimestamp,
+        );
+
+        const installedApp = addInstalledAppData(
+            // @ts-expect-error -- Because the property `installed` was added above it must be there, I just do not know yet how to convince TypeScript of that
+            addDownloadAppData(app.source)(readAppInfo(app)),
+        );
+
+        appInstallProgress.reportAppInstallSuccess(installedApp);
+
+        return successfulDownloadableAppInstall(installedApp);
+    } catch (error) {
+        return failedDownloadableAppInstall(describeError(error), '');
+    }
+};
+
+// Wrapper around `installDownloadableApp` for the old IPC call, which is
+// still used by other apps. It returns the installed app or rejects.
+export const installDownloadableAppLegacy = async (
+    app: DownloadableApp,
+    version?: string,
+) => {
+    const result = await installDownloadableApp(app, version);
+
+    if (result.type === 'failure') {
+        throw new Error(result.message);
     }
 
-    await installDownloadableAppCore(
-        app,
-        packageFilePath,
-        checksum,
-        publishTimestamp,
-    );
-
-    const installedApp = addInstalledAppData(
-        // @ts-expect-error -- Because the property `installed` was added above it must be there, I just do not know yet how to convince TypeScript of that
-        addDownloadAppData(app.source)(readAppInfo(app)),
-    );
-
-    appInstallProgress.reportAppInstallSuccess(installedApp);
-
-    return installedApp;
+    return result.app;
 };
 
 export const installDownloadableAppCore = async (
