@@ -43,6 +43,10 @@ import {
     readAppInfoFile,
     writeAppInfo,
 } from './app';
+import {
+    fromDownloadError,
+    InstallDownloadableAppError,
+} from './InstallDownloadableAppError';
 import { getSource } from './sources/sources';
 
 const extractNpmPackage = async (
@@ -214,17 +218,21 @@ const verifyShasum = (filePath: string, expectedShasum?: string) => {
     let buffer: Buffer;
     try {
         buffer = fs.readFileSync(filePath);
-    } catch {
-        throw new Error(
-            `Unable to read file when verifying shasum: ${filePath}`,
+    } catch (error) {
+        throw new InstallDownloadableAppError(
+            'Failed to read the downloaded app.',
+            error,
         );
     }
 
     const computedShasum = shasum(buffer);
     if (expectedShasum != null && expectedShasum !== computedShasum) {
-        throw new Error(
-            `Shasum verification failed for ${filePath}. Expected ` +
-                `'${expectedShasum}', but got '${computedShasum}'.`,
+        throw new InstallDownloadableAppError(
+            'The downloaded app is corrupt.',
+            new Error(
+                `Shasum verification failed for ${filePath}. Expected ` +
+                    `'${expectedShasum}', but got '${computedShasum}'.`,
+            ),
         );
     }
 };
@@ -255,19 +263,26 @@ const download = async (app: AppSpec, version?: string) => {
             downloadToFile(tarballUrl, packageFilePath, {
                 app,
                 signal: controller.signal,
+            }).catch(error => {
+                throw fromDownloadError(error);
             }),
             ...assertPreparedNrfutilModules(
                 app,
                 controller,
                 versionToInstall.nrfutilModules,
                 versionToInstall.nrfutilCore,
+            ).map(sandboxPromise =>
+                sandboxPromise.catch(error => {
+                    throw new InstallDownloadableAppError(
+                        'Failed to create `nrfutil` sandbox.',
+                        error,
+                    );
+                }),
             ),
         ]);
     } catch (error) {
         controller.abort();
-        throw new Error(
-            `Failed to download app ${app.name}\n${describeError(error)}`,
-        );
+        throw error;
     }
     verifyShasum(packageFilePath, versionToInstall.shasum);
 
@@ -307,7 +322,7 @@ export const installDownloadableApp = async (
             await removeDownloadableApp(app);
         }
 
-        await installDownloadableAppCore(
+        await installDownloadedApp(
             app,
             packageFilePath,
             checksum,
@@ -323,7 +338,15 @@ export const installDownloadableApp = async (
 
         return successfulDownloadableAppInstall(installedApp);
     } catch (error) {
-        return failedDownloadableAppInstall(describeError(error), '');
+        return error instanceof InstallDownloadableAppError
+            ? failedDownloadableAppInstall(
+                  error.message,
+                  describeError(error.cause),
+              )
+            : failedDownloadableAppInstall(
+                  'Unexpected error during the installation.',
+                  describeError(error),
+              );
     }
 };
 
@@ -336,24 +359,31 @@ export const installDownloadableAppLegacy = async (
     const result = await installDownloadableApp(app, version);
 
     if (result.type === 'failure') {
-        throw new Error(result.message);
+        throw new Error(`${result.message}\n${result.details}`);
     }
 
     return result.app;
 };
 
-export const installDownloadableAppCore = async (
+export const installDownloadedApp = async (
     app: AppSpec,
     packageFilePath: string,
     checksum: string | undefined,
     publishTimestamp?: string,
     doDelete = true,
 ) => {
-    const appPath = installedAppPath(app);
-    await extractNpmPackage(app.name, packageFilePath, appPath);
-    if (doDelete) {
-        deleteFile(packageFilePath);
-    }
+    try {
+        const appPath = installedAppPath(app);
+        await extractNpmPackage(app.name, packageFilePath, appPath);
+        if (doDelete) {
+            deleteFile(packageFilePath);
+        }
 
-    addInstallMetaData(app, appPath, checksum, publishTimestamp);
+        addInstallMetaData(app, appPath, checksum, publishTimestamp);
+    } catch (error) {
+        throw new InstallDownloadableAppError(
+            'Failed to install the downloaded app.',
+            error,
+        );
+    }
 };

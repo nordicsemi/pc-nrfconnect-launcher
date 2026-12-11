@@ -9,7 +9,7 @@ import path from 'node:path';
 
 import { getBundledResourcePath } from '../config';
 import { isInstalled, readAppInfoFile } from './app';
-import { installDownloadableAppCore } from './appChanges';
+import { installDownloadedApp } from './appChanges';
 import { getDownloadableApps } from './apps';
 
 const getApp = (appName: string) =>
@@ -55,7 +55,7 @@ export const ensureBundledAppExists = async () => {
                 };
                 const appInfo = readAppInfoFile(appSpec);
                 const { shasum, publishTimestamp } = appInfo.versions[version];
-                return installDownloadableAppCore(
+                return installDownloadedApp(
                     appSpec,
                     tarBallFullPath,
                     shasum,
