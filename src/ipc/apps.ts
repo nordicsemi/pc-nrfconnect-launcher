@@ -9,9 +9,12 @@ import {
     type AppSpec,
     channel as sharedChannel,
     type DownloadableApp,
+    type FailedDownloadableAppInstall,
+    failedDownloadableAppInstall,
     forRenderer as forRendererFromShared,
     type GetDownloadableAppsResult as SharedGetDownloadableAppsResult,
     inMain as inMainFromShared,
+    type InstallDownloadableAppResult,
     type InstalledDownloadableApp,
     isDownloadable,
     isInstalled,
@@ -19,6 +22,7 @@ import {
     isWithdrawn,
     type LaunchableApp,
     type LocalApp,
+    successfulDownloadableAppInstall,
     type UninstalledDownloadableApp,
     type WithdrawnApp,
 } from '@nordicsemiconductor/pc-nrfconnect-shared/ipc/apps';
@@ -30,14 +34,18 @@ import {
 import type { SourceWithError } from '../common/sources';
 
 export {
+    failedDownloadableAppInstall,
     isDownloadable,
     isInstalled,
     isUpdatable,
     isWithdrawn,
+    successfulDownloadableAppInstall,
     type App,
     type AppSpec,
     type DownloadableApp,
+    type FailedDownloadableAppInstall,
     type InstalledDownloadableApp,
+    type InstallDownloadableAppResult,
     type LaunchableApp,
     type LocalApp,
     type UninstalledDownloadableApp,
@@ -65,8 +73,6 @@ const channel = {
     installLocalApp: 'apps:install-local-app',
     removeLocalApp: 'apps:remove-local-app',
     removeDownloadableApp: 'apps:remove-downloadable-app',
-    installDownloadableAppWithResult:
-        'apps:install-downloadable-app-with-result',
 };
 
 // downloadLatestAppInfos
@@ -150,49 +156,6 @@ const registerRemoveDownloadableApp = handle<RemoveDownloadableApp>(
     channel.removeDownloadableApp,
 );
 
-// installDownloadableAppWithResult
-export type SuccessfulDownloadableAppInstall = ReturnType<
-    typeof successfulDownloadableAppInstall
->;
-export const successfulDownloadableAppInstall = (
-    app: InstalledDownloadableApp | WithdrawnApp,
-) =>
-    ({
-        type: 'success',
-        app,
-    }) as const;
-
-export type FailedDownloadableAppInstall = ReturnType<
-    typeof failedDownloadableAppInstall
->;
-export const failedDownloadableAppInstall = (
-    message: string,
-    details: string,
-) =>
-    ({
-        type: 'failure',
-        message,
-        details,
-    }) as const;
-
-export type InstallDownloadableAppResult =
-    | SuccessfulDownloadableAppInstall
-    | FailedDownloadableAppInstall;
-
-type InstallDownloadableAppWithResult = (
-    app: DownloadableApp,
-    version?: string,
-) => InstallDownloadableAppResult;
-
-const installDownloadableAppWithResult =
-    invoke<InstallDownloadableAppWithResult>(
-        channel.installDownloadableAppWithResult,
-    );
-const registerInstallDownloadableAppWithResult =
-    handle<InstallDownloadableAppWithResult>(
-        channel.installDownloadableAppWithResult,
-    );
-
 // getDownloadableApps
 type GetDownloadableAppsResult = SharedGetDownloadableAppsResult & {
     appsWithErrors: AppWithError[];
@@ -214,7 +177,6 @@ export const forRenderer = {
     registerCheckForAppsUpdate,
     registerGetDownloadableApps,
     registerGetLocalApps,
-    registerInstallDownloadableAppWithResult,
     registerInstallLocalApp,
     registerRemoveDownloadableApp,
     registerRemoveLocalApp,
@@ -226,7 +188,6 @@ export const inMain = {
     checkForAppsUpdate,
     getDownloadableApps,
     getLocalApps,
-    installDownloadableAppWithResult,
     installLocalApp,
     removeDownloadableApp,
     removeLocalApp,
