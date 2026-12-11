@@ -16,11 +16,15 @@ import {
     appExists,
     type AppSpec,
     type DownloadableApp,
+    failedDownloadableAppInstall,
     failureReadingFile,
+    type InstallDownloadableAppResult,
     type InstallResult,
+    successfulDownloadableAppInstall,
     successfulInstall,
 } from '../../ipc/apps';
 import { getAppsLocalDir, getAppsRootDir } from '../config';
+import describeError from '../describeError';
 import { deleteFile, listFiles, untar } from '../fileUtil';
 import { mkdir } from '../mkdir';
 import { downloadFractionName, downloadToFile } from '../net';
@@ -39,6 +43,10 @@ import {
     readAppInfoFile,
     writeAppInfo,
 } from './app';
+import {
+    fromDownloadError,
+    InstallDownloadableAppError,
+} from './InstallDownloadableAppError';
 import { getSource } from './sources/sources';
 
 const extractNpmPackage = async (
@@ -210,17 +218,21 @@ const verifyShasum = (filePath: string, expectedShasum?: string) => {
     let buffer: Buffer;
     try {
         buffer = fs.readFileSync(filePath);
-    } catch {
-        throw new Error(
-            `Unable to read file when verifying shasum: ${filePath}`,
+    } catch (error) {
+        throw new InstallDownloadableAppError(
+            'Failed to read the downloaded app.',
+            error,
         );
     }
 
     const computedShasum = shasum(buffer);
     if (expectedShasum != null && expectedShasum !== computedShasum) {
-        throw new Error(
-            `Shasum verification failed for ${filePath}. Expected ` +
-                `'${expectedShasum}', but got '${computedShasum}'.`,
+        throw new InstallDownloadableAppError(
+            'The downloaded app is corrupt.',
+            new Error(
+                `Shasum verification failed for ${filePath}. Expected ` +
+                    `'${expectedShasum}', but got '${computedShasum}'.`,
+            ),
         );
     }
 };
@@ -245,14 +257,33 @@ const download = async (app: AppSpec, version?: string) => {
         ...sandboxFractionNames(versionToInstall.nrfutilModules),
     ]);
 
-    await Promise.all([
-        downloadToFile(tarballUrl, packageFilePath, { app }),
-        ...assertPreparedNrfutilModules(
-            app,
-            versionToInstall.nrfutilModules,
-            versionToInstall.nrfutilCore,
-        ),
-    ]);
+    const controller = new AbortController();
+    try {
+        await Promise.all([
+            downloadToFile(tarballUrl, packageFilePath, {
+                app,
+                signal: controller.signal,
+            }).catch(error => {
+                throw fromDownloadError(error);
+            }),
+            ...assertPreparedNrfutilModules(
+                app,
+                controller,
+                versionToInstall.nrfutilModules,
+                versionToInstall.nrfutilCore,
+            ).map(sandboxPromise =>
+                sandboxPromise.catch(error => {
+                    throw new InstallDownloadableAppError(
+                        'Failed to create `nrfutil` sandbox.',
+                        error,
+                    );
+                }),
+            ),
+        ]);
+    } catch (error) {
+        controller.abort();
+        throw error;
+    }
     verifyShasum(packageFilePath, versionToInstall.shasum);
 
     return {
@@ -280,45 +311,79 @@ const addInstallMetaData = (
 export const installDownloadableApp = async (
     app: DownloadableApp,
     version?: string,
-) => {
-    const { packageFilePath, checksum, publishTimestamp } = await download(
-        app,
-        version,
-    );
+): Promise<InstallDownloadableAppResult> => {
+    try {
+        const { packageFilePath, checksum, publishTimestamp } = await download(
+            app,
+            version,
+        );
 
-    if (isInstalled(app)) {
-        await removeDownloadableApp(app);
+        if (isInstalled(app)) {
+            await removeDownloadableApp(app);
+        }
+
+        await installDownloadedApp(
+            app,
+            packageFilePath,
+            checksum,
+            publishTimestamp,
+        );
+
+        const installedApp = addInstalledAppData(
+            // @ts-expect-error -- Because the property `installed` was added above it must be there, I just do not know yet how to convince TypeScript of that
+            addDownloadAppData(app.source)(readAppInfo(app)),
+        );
+
+        appInstallProgress.reportAppInstallSuccess(installedApp);
+
+        return successfulDownloadableAppInstall(installedApp);
+    } catch (error) {
+        return error instanceof InstallDownloadableAppError
+            ? failedDownloadableAppInstall(
+                  error.message,
+                  describeError(error.cause),
+              )
+            : failedDownloadableAppInstall(
+                  'Unexpected error during the installation.',
+                  describeError(error),
+              );
     }
-
-    await installDownloadableAppCore(
-        app,
-        packageFilePath,
-        checksum,
-        publishTimestamp,
-    );
-
-    const installedApp = addInstalledAppData(
-        // @ts-expect-error -- Because the property `installed` was added above it must be there, I just do not know yet how to convince TypeScript of that
-        addDownloadAppData(app.source)(readAppInfo(app)),
-    );
-
-    appInstallProgress.reportAppInstallSuccess(installedApp);
-
-    return installedApp;
 };
 
-export const installDownloadableAppCore = async (
+// Wrapper around `installDownloadableApp` for the old IPC call, which is
+// still used by other apps. It returns the installed app or rejects.
+export const installDownloadableAppLegacy = async (
+    app: DownloadableApp,
+    version?: string,
+) => {
+    const result = await installDownloadableApp(app, version);
+
+    if (result.type === 'failure') {
+        throw new Error(`${result.message}\n${result.details}`);
+    }
+
+    return result.app;
+};
+
+export const installDownloadedApp = async (
     app: AppSpec,
     packageFilePath: string,
     checksum: string | undefined,
     publishTimestamp?: string,
     doDelete = true,
 ) => {
-    const appPath = installedAppPath(app);
-    await extractNpmPackage(app.name, packageFilePath, appPath);
-    if (doDelete) {
-        deleteFile(packageFilePath);
-    }
+    try {
+        const appPath = installedAppPath(app);
+        await extractNpmPackage(app.name, packageFilePath, appPath);
+        if (doDelete) {
+            deleteFile(packageFilePath);
+        }
 
-    addInstallMetaData(app, appPath, checksum, publishTimestamp);
+        addInstallMetaData(app, appPath, checksum, publishTimestamp);
+    } catch (error) {
+        throw new InstallDownloadableAppError(
+            'Failed to install the downloaded app.',
+            error,
+        );
+    }
 };

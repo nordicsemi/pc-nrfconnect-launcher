@@ -65,6 +65,8 @@ const channel = {
     installLocalApp: 'apps:install-local-app',
     removeLocalApp: 'apps:remove-local-app',
     removeDownloadableApp: 'apps:remove-downloadable-app',
+    installDownloadableAppWithResult:
+        'apps:install-downloadable-app-with-result',
 };
 
 // downloadLatestAppInfos
@@ -148,6 +150,43 @@ const registerRemoveDownloadableApp = handle<RemoveDownloadableApp>(
     channel.removeDownloadableApp,
 );
 
+// installDownloadableAppWithResult
+export const successfulDownloadableAppInstall = (
+    app: InstalledDownloadableApp | WithdrawnApp,
+) =>
+    ({
+        type: 'success',
+        app,
+    }) as const;
+
+export const failedDownloadableAppInstall = (
+    message: string,
+    details: string,
+) =>
+    ({
+        type: 'failure',
+        message,
+        details,
+    }) as const;
+
+export type InstallDownloadableAppResult =
+    | ReturnType<typeof successfulDownloadableAppInstall>
+    | ReturnType<typeof failedDownloadableAppInstall>;
+
+type InstallDownloadableAppWithResult = (
+    app: DownloadableApp,
+    version?: string,
+) => InstallDownloadableAppResult;
+
+const installDownloadableAppWithResult =
+    invoke<InstallDownloadableAppWithResult>(
+        channel.installDownloadableAppWithResult,
+    );
+const registerInstallDownloadableAppWithResult =
+    handle<InstallDownloadableAppWithResult>(
+        channel.installDownloadableAppWithResult,
+    );
+
 // getDownloadableApps
 type GetDownloadableAppsResult = SharedGetDownloadableAppsResult & {
     appsWithErrors: AppWithError[];
@@ -169,6 +208,7 @@ export const forRenderer = {
     registerCheckForAppsUpdate,
     registerGetDownloadableApps,
     registerGetLocalApps,
+    registerInstallDownloadableAppWithResult,
     registerInstallLocalApp,
     registerRemoveDownloadableApp,
     registerRemoveLocalApp,
@@ -180,6 +220,7 @@ export const inMain = {
     checkForAppsUpdate,
     getDownloadableApps,
     getLocalApps,
+    installDownloadableAppWithResult,
     installLocalApp,
     removeDownloadableApp,
     removeLocalApp,
