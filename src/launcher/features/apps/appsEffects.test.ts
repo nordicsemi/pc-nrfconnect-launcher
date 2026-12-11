@@ -4,10 +4,16 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { isVisible as isErrorDialogVisible } from '@nordicsemiconductor/pc-nrfconnect-shared/src/ErrorDialog/errorDialogSlice';
+import {
+    isVisible as isErrorDialogVisible,
+    messages as errorDialogMessages,
+} from '@nordicsemiconductor/pc-nrfconnect-shared/src/ErrorDialog/errorDialogSlice';
 import { type RootState as SharedRootState } from '@nordicsemiconductor/pc-nrfconnect-shared/src/store';
 
-import { inMain as appsInMain } from '../../../ipc/apps';
+import {
+    failedDownloadableAppInstall,
+    inMain as appsInMain,
+} from '../../../ipc/apps';
 import { createUninstalledTestApp } from '../../../test/testFixtures';
 import { preparedStore } from '../../../test/testrenderer';
 import { type RootState } from '../../store';
@@ -21,11 +27,11 @@ jest.mock('../../../common/persistedStore', () => ({
 
 jest.mock('../../../ipc/apps', () => ({
     ...jest.requireActual('../../../ipc/apps'),
-    inMain: { installDownloadableApp: jest.fn() },
+    inMain: { installDownloadableAppWithResult: jest.fn() },
 }));
 
 const installDownloadableAppInMain =
-    appsInMain.installDownloadableApp as jest.Mock;
+    appsInMain.installDownloadableAppWithResult as jest.Mock;
 
 const app = createUninstalledTestApp('failing-app');
 
@@ -35,8 +41,11 @@ describe('installing a downloadable app which fails', () => {
     const state = () => store.getState() as SharedRootState & RootState;
 
     beforeEach(() => {
-        installDownloadableAppInMain.mockRejectedValue(
-            new Error('Error invoking remote method: Error: Download failed'),
+        installDownloadableAppInMain.mockResolvedValue(
+            failedDownloadableAppInstall(
+                'Unable to connect to Nordic’s server',
+                'Error: Download failed',
+            ),
         );
 
         store = preparedStore([addDownloadableApps([app])]);
@@ -49,10 +58,33 @@ describe('installing a downloadable app which fails', () => {
         expect(isErrorDialogVisible(state())).toBe(true);
     });
 
+    it('shows the short message and the technical details', async () => {
+        await store.dispatch(installDownloadableApp(app));
+
+        expect(errorDialogMessages(state())).toEqual([
+            {
+                message:
+                    'Unable to install downloadable app: Unable to connect to Nordic’s server',
+                detail: 'Error: Download failed',
+            },
+        ]);
+    });
+
+    it('handles an unexpected rejection like a failed install', async () => {
+        installDownloadableAppInMain.mockRejectedValue(
+            new Error('Error invoking remote method: Error: Boom'),
+        );
+
+        await store.dispatch(installDownloadableApp(app));
+
+        expect(isInProgress(getAllApps(state())[0])).toBe(false);
+        expect(isErrorDialogVisible(state())).toBe(true);
+    });
+
     it('rethrows instead of showing a dialog if requested', async () => {
         await expect(
             store.dispatch(updateDownloadableApp(app, false)),
-        ).rejects.toEqual(expect.stringContaining('Download failed'));
+        ).rejects.toThrow('Download failed');
 
         expect(isInProgress(getAllApps(state())[0])).toBe(false);
         expect(isErrorDialogVisible(state())).toBe(false);
