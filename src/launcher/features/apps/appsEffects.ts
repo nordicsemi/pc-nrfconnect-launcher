@@ -19,6 +19,8 @@ import {
     type AppSpec,
     type AppWithError,
     type DownloadableApp,
+    type FailedDownloadableAppInstall,
+    failedDownloadableAppInstall,
     inMain as appsInMain,
     isInstalled,
     type LaunchableApp,
@@ -144,6 +146,28 @@ export const installLocalApp =
         }
     };
 
+const handleFailedInstall =
+    (
+        app: DownloadableApp,
+        failure: FailedDownloadableAppInstall,
+        showErrorDialog: boolean,
+    ): AppThunk<undefined> =>
+    dispatch => {
+        dispatch(resetAppInstallProgress(app));
+
+        if (!showErrorDialog) {
+            throw new Error(`${failure.message}\n${failure.details}`);
+        }
+
+        dispatch(
+            ErrorDialogActions.showDialog(
+                `Unable to install app: ${failure.message}`,
+                undefined,
+                failure.details,
+            ),
+        );
+    };
+
 const install =
     (
         app: DownloadableApp,
@@ -151,26 +175,29 @@ const install =
         showErrorDialog = true,
     ): AppThunk<Promise<DownloadableApp | undefined>> =>
     async dispatch => {
+        let result;
         try {
             setAutoUpdateEnabled(
                 app.name,
                 app.source,
                 !version || version === app.latestVersion,
             );
-            return await appsInMain.installDownloadableApp(app, version);
+
+            result = await appsInMain.installDownloadableAppWithResult(
+                app,
+                version,
+            );
         } catch (error) {
-            dispatch(resetAppInstallProgress(app));
-            if (showErrorDialog) {
-                dispatch(
-                    ErrorDialogActions.showDialog(
-                        `Unable to install downloadable app.`,
-                        undefined,
-                        cleanIpcErrorMessage(describeError(error)),
-                    ),
-                );
-                return undefined;
-            }
-            throw cleanIpcErrorMessage(describeError(error));
+            result = failedDownloadableAppInstall(
+                'Unexpected error.',
+                cleanIpcErrorMessage(describeError(error)),
+            );
+        }
+
+        if (result.type === 'failure')
+            dispatch(handleFailedInstall(app, result, showErrorDialog));
+        else {
+            return result.app;
         }
     };
 
