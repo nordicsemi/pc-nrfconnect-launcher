@@ -268,6 +268,7 @@ const download = async (app: AppSpec, version?: string) => {
     ]);
 
     const controller = new AbortController();
+    let pendingWork: Promise<unknown>[] = [];
     try {
         const downloadApp = downloadToFile(tarballUrl, packageFilePath, {
             app,
@@ -280,9 +281,13 @@ const download = async (app: AppSpec, version?: string) => {
             versionToInstall,
         ).map(sandboxPromise => sandboxPromise.catch(handleSandboxError));
 
-        await Promise.all([downloadApp, ...preparedNrfutilSandboxes]);
+        pendingWork = [downloadApp, ...preparedNrfutilSandboxes];
+
+        await Promise.all(pendingWork);
     } catch (error) {
         controller.abort();
+        await Promise.allSettled(pendingWork); // Wait for remaining work and ignore further errors
+
         throw error;
     }
 
