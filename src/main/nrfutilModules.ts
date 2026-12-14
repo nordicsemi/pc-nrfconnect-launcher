@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
+import { type AppVersions } from '@nordicsemiconductor/pc-nrfconnect-shared/ipc/MetaFiles';
 import {
     type NrfutilModuleName,
-    type NrfutilModules,
     type NrfutilModuleVersion,
 } from '@nordicsemiconductor/pc-nrfconnect-shared/main';
 import {
@@ -20,13 +20,18 @@ import { type AppSpec } from '../ipc/apps';
 import { getUserDataPath } from './config';
 import { logger } from './log';
 
+type AppVersion = AppVersions[number]; // TODO: Export AppVersion in shared and use that direcly
+type SandboxSpec = {
+    // TODO: Introduce this type in shared and use it in NrfutilSandbox.create
+    moduleName: string;
+    moduleVersion: string;
+    nrfutilCore?: NrfutilModuleVersion;
+};
+
 type SandboxesCacheKeyType =
     `${NrfutilModuleName}-${NrfutilModuleVersion}-${NrfutilModuleVersion}`;
-const cacheKey = (
-    moduleName: string,
-    moduleVersion: string,
-    nrfutilCore: NrfutilModuleVersion = 'unspecified',
-) => `${moduleName}-${moduleVersion}-${nrfutilCore}` as const;
+const cacheKey = ({ moduleName, moduleVersion, nrfutilCore }: SandboxSpec) =>
+    `${moduleName}-${moduleVersion}-${nrfutilCore ?? 'unspecified'}` as const;
 
 type SandboxesCacheType = {
     promisedSandbox?: Promise<NrfutilSandbox>;
@@ -36,22 +41,15 @@ type SandboxesCacheType = {
 
 const sandboxesCache = new Map<SandboxesCacheKeyType, SandboxesCacheType>();
 
-const cachedSandbox = (
-    app: AppSpec,
-    moduleName: string,
-    moduleVersion: NrfutilModuleVersion,
-    nrfutilCore?: NrfutilModuleVersion,
-) => {
-    const cached = sandboxesCache.get(
-        cacheKey(moduleName, moduleVersion, nrfutilCore),
-    );
+const cachedSandbox = (app: AppSpec, sandboxSpec: SandboxSpec) => {
+    const cached = sandboxesCache.get(cacheKey(sandboxSpec));
 
     if (cached) {
         const progressCallback = (progress: Progress) => {
             appInstallProgress.reportAppInstallProgress({
                 app,
                 progressFraction: progress.totalProgressPercentage,
-                fractionName: moduleName,
+                fractionName: sandboxSpec.moduleName,
             });
         };
 
@@ -67,17 +65,11 @@ const cachedSandbox = (
 const preparedSandbox = (
     app: AppSpec,
     controller: AbortController,
-    moduleName: string,
-    moduleVersion: NrfutilModuleVersion,
-    nrfutilCore?: NrfutilModuleVersion,
+    sandboxSpec: SandboxSpec,
 ) => {
     setNrfutilLogger(logger);
 
-    const key: SandboxesCacheKeyType = cacheKey(
-        moduleName,
-        moduleVersion,
-        nrfutilCore,
-    );
+    const key: SandboxesCacheKeyType = cacheKey(sandboxSpec);
 
     const cached: SandboxesCacheType = {
         progressCallbacks: [
@@ -85,7 +77,7 @@ const preparedSandbox = (
                 appInstallProgress.reportAppInstallProgress({
                     app,
                     progressFraction: progress.totalProgressPercentage,
-                    fractionName: moduleName,
+                    fractionName: sandboxSpec.moduleName,
                 });
             },
         ],
@@ -95,9 +87,9 @@ const preparedSandbox = (
 
     const promisedSandbox = NrfutilSandbox.create(
         getUserDataPath(),
-        moduleName,
-        moduleVersion,
-        nrfutilCore,
+        sandboxSpec.moduleName,
+        sandboxSpec.moduleVersion,
+        sandboxSpec.nrfutilCore,
         progress => {
             if (sandboxesCache.has(key)) {
                 cached.progressCallbacks.forEach(fn => fn(progress));
@@ -115,20 +107,22 @@ const preparedSandbox = (
 export const assertPreparedNrfutilModules = (
     app: AppSpec,
     controller: AbortController,
-    nrfutilModules: NrfutilModules = {},
-    nrfutilCore: NrfutilModuleVersion | undefined = undefined,
+    appVersion: AppVersion,
 ) =>
-    Object.entries(nrfutilModules).map(
-        ([moduleName, [moduleVersion]]) =>
-            cachedSandbox(app, moduleName, moduleVersion, nrfutilCore) ??
-            preparedSandbox(
-                app,
-                controller,
+    Object.entries(appVersion.nrfutilModules ?? {}).map(
+        ([moduleName, [moduleVersion]]) => {
+            const sandboxSpec = {
                 moduleName,
                 moduleVersion,
-                nrfutilCore,
-            ),
+                nrfutilCore: appVersion.nrfutilCore,
+            };
+
+            return (
+                cachedSandbox(app, sandboxSpec) ??
+                preparedSandbox(app, controller, sandboxSpec)
+            );
+        },
     );
 
-export const sandboxFractionNames = (nrfutilModules: NrfutilModules = {}) =>
-    Object.keys(nrfutilModules);
+export const sandboxFractionNames = (appVersion: AppVersion) =>
+    Object.keys(appVersion.nrfutilModules ?? {});

@@ -28,8 +28,8 @@ const shortMessageForNetError = (error: NetError) => {
     }
 };
 
-export const fromDownloadError = (error: unknown) =>
-    error instanceof InstallDownloadableAppError
+export const handleDownloadError = (error: unknown) => {
+    throw error instanceof InstallDownloadableAppError
         ? error
         : new InstallDownloadableAppError(
               error instanceof NetError
@@ -37,3 +37,11 @@ export const fromDownloadError = (error: unknown) =>
                   : 'Failed to download the app.',
               error,
           );
+};
+
+export const handleSandboxError = (error: unknown) => {
+    throw new InstallDownloadableAppError(
+        'Failed to create nRF Util sandbox.',
+        error,
+    );
+};

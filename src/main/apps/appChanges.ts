@@ -44,7 +44,8 @@ import {
     writeAppInfo,
 } from './app';
 import {
-    fromDownloadError,
+    handleDownloadError,
+    handleSandboxError,
     InstallDownloadableAppError,
 } from './InstallDownloadableAppError';
 import { getSource } from './sources/sources';
@@ -237,14 +238,12 @@ const verifyShasum = (filePath: string, expectedShasum?: string) => {
     }
 };
 
-const download = async (app: AppSpec, version?: string) => {
+const determineDownloadParams = (app: AppSpec, version?: string) => {
     const appInfo = readAppInfoFile(app);
     const versionToInstall = appInfo.versions[version ?? appInfo.latestVersion];
 
     if (versionToInstall == null) {
-        return Promise.reject(
-            new Error(`No tarball found for ${app.name}@${version}`),
-        );
+        throw new Error(`No tarball found for ${app.name}@${version}`);
     }
 
     const tarballUrl = versionToInstall.tarballUrl;
@@ -252,38 +251,41 @@ const download = async (app: AppSpec, version?: string) => {
     const fileName = path.basename(tarballUrl);
     const packageFilePath = path.join(getAppsRootDir(app.source), fileName);
 
+    return {
+        tarballUrl,
+        packageFilePath,
+        versionToInstall,
+    };
+};
+
+const download = async (app: AppSpec, version?: string) => {
+    const { tarballUrl, packageFilePath, versionToInstall } =
+        determineDownloadParams(app, version);
+
     appInstallProgress.reportAppInstallStart(app, [
         downloadFractionName,
-        ...sandboxFractionNames(versionToInstall.nrfutilModules),
+        ...sandboxFractionNames(versionToInstall),
     ]);
 
     const controller = new AbortController();
     try {
-        await Promise.all([
-            downloadToFile(tarballUrl, packageFilePath, {
-                app,
-                signal: controller.signal,
-            }).catch(error => {
-                throw fromDownloadError(error);
-            }),
-            ...assertPreparedNrfutilModules(
-                app,
-                controller,
-                versionToInstall.nrfutilModules,
-                versionToInstall.nrfutilCore,
-            ).map(sandboxPromise =>
-                sandboxPromise.catch(error => {
-                    throw new InstallDownloadableAppError(
-                        'Failed to create `nrfutil` sandbox.',
-                        error,
-                    );
-                }),
-            ),
-        ]);
+        const downloadApp = downloadToFile(tarballUrl, packageFilePath, {
+            app,
+            signal: controller.signal,
+        }).catch(handleDownloadError);
+
+        const preparedNrfutilSandboxes = assertPreparedNrfutilModules(
+            app,
+            controller,
+            versionToInstall,
+        ).map(sandboxPromise => sandboxPromise.catch(handleSandboxError));
+
+        await Promise.all([downloadApp, ...preparedNrfutilSandboxes]);
     } catch (error) {
         controller.abort();
         throw error;
     }
+
     verifyShasum(packageFilePath, versionToInstall.shasum);
 
     return {
