@@ -29,14 +29,12 @@ const shortMessageForNetError = (error: NetError) => {
 };
 
 export const handleDownloadError = (error: unknown) => {
-    throw error instanceof InstallDownloadableAppError
-        ? error
-        : new InstallDownloadableAppError(
-              error instanceof NetError
-                  ? shortMessageForNetError(error)
-                  : 'Failed to download the app.',
-              error,
-          );
+    throw new InstallDownloadableAppError(
+        error instanceof NetError
+            ? shortMessageForNetError(error)
+            : 'Failed to download the app.',
+        error,
+    );
 };
 
 export const handleSandboxError = (error: unknown) => {
