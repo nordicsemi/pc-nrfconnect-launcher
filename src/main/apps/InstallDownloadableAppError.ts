@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { NetError } from '../net';
+import NetError from '../NetError';
 
 export class InstallDownloadableAppError extends Error {
     constructor(shortMessage: string, cause: unknown) {
