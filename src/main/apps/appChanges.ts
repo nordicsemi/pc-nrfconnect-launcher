@@ -357,21 +357,6 @@ export const installDownloadableApp = async (
     }
 };
 
-// Wrapper around `installDownloadableApp` for the old IPC call, which is
-// still used by other apps. It returns the installed app or rejects.
-export const installDownloadableAppLegacy = async (
-    app: DownloadableApp,
-    version?: string,
-) => {
-    const result = await installDownloadableApp(app, version);
-
-    if (result.type === 'failure') {
-        throw new Error(`${result.message}\n${result.details}`);
-    }
-
-    return result.app;
-};
-
 export const installDownloadedApp = async (
     app: AppSpec,
     packageFilePath: string,
