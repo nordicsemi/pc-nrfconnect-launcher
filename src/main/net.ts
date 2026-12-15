@@ -155,34 +155,37 @@ const request = async (
     if (contentLength == null)
         console.warn(`Unexpectedly no content-length for ${effectiveUrl}`);
 
-    return app == null || totalSize == null
-        ? response
-        : withProgressReported(response, app, totalSize);
+    const effectiveResponse =
+        app == null || totalSize == null
+            ? response
+            : withProgressReported(response, app, totalSize);
+
+    return { response: effectiveResponse, effectiveUrl };
 };
 
 export const downloadToJson = async <T>(
     url: string,
     options?: DownloadOptions,
-) => <T>(await request(url, options)).json();
+) => <T>(await request(url, options)).response.json();
 
 export const downloadToFile = async (
     url: string,
     filePath: string,
     options?: DownloadOptions,
 ) => {
-    const response = await request(url, options);
+    const { response, effectiveUrl } = await request(url, options);
 
     let buffer;
     try {
         buffer = Buffer.from(await response.arrayBuffer());
     } catch (error) {
-        throw new NetError('reading-response', url, { cause: error });
+        throw new NetError('reading-response', effectiveUrl, { cause: error });
     }
 
     try {
         await fs.writeFile(filePath, buffer);
     } catch (error) {
-        throw new NetError('writing-file', url, { cause: error });
+        throw new NetError('writing-file', effectiveUrl, { cause: error });
     }
 };
 
