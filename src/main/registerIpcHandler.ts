@@ -33,6 +33,7 @@ import * as proxyLogin from '../ipc/proxyLogin';
 import * as sources from '../ipc/sources';
 import {
     installDownloadableApp,
+    installDownloadableAppLegacy,
     installLocalApp,
     removeDownloadableApp,
     removeLocalApp,
@@ -146,7 +147,12 @@ export default () => {
     apps.forRenderer.registerRemoveLocalApp(removeLocalApp);
     apps.forRenderer.registerRemoveDownloadableApp(removeDownloadableApp);
     apps.forRenderer.registerGetDownloadableApps(getDownloadableApps);
-    apps.forRenderer.registerInstallDownloadableApp(installDownloadableApp);
+    apps.forRenderer.registerInstallDownloadableApp(
+        installDownloadableAppLegacy,
+    );
+    apps.forRenderer.registerInstallDownloadableAppWithResult(
+        installDownloadableApp,
+    );
 
     sources.forRenderer.registerGetSources(getAllSources);
     sources.forRenderer.registerAddSource(addSource);

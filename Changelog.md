@@ -12,6 +12,11 @@
       case, download nRF Connect for Desktop again from its
       [official product page](https://www.nordicsemi.com/Products/Development-tools/nRF-Connect-for-Desktop/Download#infotabs).
 
+### Fixed
+
+- Issue where the installation of an app would appear stuck when it failed. Now
+  an error message is shown.
+
 ## 5.4.1 - 2026-11-05
 
 ### Changed
