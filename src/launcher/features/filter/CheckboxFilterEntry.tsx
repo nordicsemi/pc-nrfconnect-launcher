@@ -6,8 +6,7 @@
 
 import React from 'react';
 import Form from 'react-bootstrap/Form';
-
-import Checkbox from './Checkbox';
+import { Checkbox } from '@nordicsemiconductor/pc-nrfconnect-shared';
 
 const CheckboxFilterEntry: React.FC<{
     label: string;
