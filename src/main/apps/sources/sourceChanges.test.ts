@@ -31,4 +31,10 @@ describe('validateSourceName', () => {
             expect(validation.isStandard).toBeFalsy();
         },
     );
+
+    test('Empty input rejects', () => {
+        const validation = validateSourceName();
+        expect(validation.invalidReason).toBeTruthy();
+        expect(validation.isStandard).toBeFalsy();
+    });
 });

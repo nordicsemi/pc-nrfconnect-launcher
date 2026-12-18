@@ -92,12 +92,13 @@ export type ValidatedSource = {
     isStandard: boolean;
 };
 
-export const validateSourceName = (name: string): ValidatedSource => {
+export const validateSourceName = (name?: string): ValidatedSource => {
     let invalidReason: string | null = null;
     let isStandard: boolean = false;
 
-    if (name.length === 0) {
-        invalidReason = 'Empty name';
+    if (!name || name.length === 0) {
+        invalidReason = 'Empty or missing name';
+        name = '';
     } else if (allStandardSourceNames.includes(name)) {
         invalidReason = 'Uses standard source name';
         isStandard = true;
@@ -112,9 +113,10 @@ const removeSourceDirectory = (sourceName: SourceName) =>
     fs.rm(getAppsRootDir(sourceName), { recursive: true, force: true });
 
 export const removeSource = async (sourceName?: SourceName) => {
-    if (sourceName && !validateSourceName(sourceName).isStandard) {
-        await removeSourceDirectory(sourceName);
+    const validatedSource = validateSourceName(sourceName);
+    if (!validatedSource.invalidReason) {
+        await removeSourceDirectory(validatedSource.name);
 
-        removeFromSourceList(sourceName);
+        removeFromSourceList(validatedSource.name);
     }
 };
