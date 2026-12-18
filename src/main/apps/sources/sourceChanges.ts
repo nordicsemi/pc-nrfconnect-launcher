@@ -12,7 +12,6 @@ import {
     type Source,
     type SourceName,
     type SourceUrl,
-    validateSourceName,
 } from '../../../common/sources';
 import { type AddSourceResult } from '../../../ipc/sources';
 import { getAppsRootDir } from '../../config';
@@ -51,10 +50,10 @@ export const addSource = async (url: SourceUrl): Promise<AddSourceResult> => {
     const { source, sourceJson } = downloadResult;
 
     const validation = validateSourceName(source.name);
-    if (validation.isOfficial)
+    if (validation.isStandard)
         return {
             type: 'error',
-            errorType: 'Official sources cannot be added',
+            errorType: 'Standard sources cannot be added',
         };
 
     if (validation.invalidReason) {
@@ -87,21 +86,33 @@ export const addSource = async (url: SourceUrl): Promise<AddSourceResult> => {
     return { type: 'success', source, apps };
 };
 
-const isRemovableSource = (
-    sourceName?: SourceName,
-): sourceName is SourceName => {
-    if (!sourceName || allStandardSourceNames.includes(sourceName)) {
-        throw new Error('The official or local source shall not be removed.');
+export type ValidatedSource = {
+    name: string;
+    invalidReason: string | null;
+    isStandard: boolean;
+};
+
+export const validateSourceName = (name: string): ValidatedSource => {
+    let invalidReason: string | null = null;
+    let isStandard: boolean = false;
+
+    if (name.length === 0) {
+        invalidReason = 'Empty name';
+    } else if (allStandardSourceNames.includes(name)) {
+        invalidReason = 'Uses standard source name';
+        isStandard = true;
+    } else if (!/^[A-Za-z0-9][A-Za-z0-9._ -]*$/.test(name)) {
+        invalidReason = 'Contains illegal name elements';
     }
 
-    return true;
+    return { name, invalidReason, isStandard };
 };
 
 const removeSourceDirectory = (sourceName: SourceName) =>
     fs.rm(getAppsRootDir(sourceName), { recursive: true, force: true });
 
 export const removeSource = async (sourceName?: SourceName) => {
-    if (isRemovableSource(sourceName)) {
+    if (sourceName && !validateSourceName(sourceName).isStandard) {
         await removeSourceDirectory(sourceName);
 
         removeFromSourceList(sourceName);

@@ -33,7 +33,7 @@ export type AddSourceError =
       }
     | {
           type: 'error';
-          errorType: 'Official sources cannot be added';
+          errorType: 'Standard sources cannot be added';
       }
     | {
           type: 'error';
