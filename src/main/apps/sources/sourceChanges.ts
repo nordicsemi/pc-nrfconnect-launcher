@@ -9,7 +9,6 @@ import fs from 'node:fs/promises';
 
 import {
     allStandardSourceNames,
-    OFFICIAL,
     type Source,
     type SourceName,
     type SourceUrl,
@@ -17,6 +16,7 @@ import {
 import { type AddSourceResult } from '../../../ipc/sources';
 import { getAppsRootDir } from '../../config';
 import describeError from '../../describeError';
+import { logger } from '../../log';
 import { addDownloadAppData } from '../app';
 import { downloadAppInfos } from '../apps';
 import { downloadSourceJson, writeSourceJson } from './sourceJson';
@@ -49,8 +49,20 @@ export const addSource = async (url: SourceUrl): Promise<AddSourceResult> => {
     }
     const { source, sourceJson } = downloadResult;
 
-    if (source.name === OFFICIAL) {
-        return { type: 'error', errorType: 'Official sources cannot be added' };
+    const validation = validateSourceName(source.name);
+    if (validation.isStandard)
+        return {
+            type: 'error',
+            errorType: 'Standard sources cannot be added',
+        };
+
+    if (validation.invalidReason) {
+        logger.warn(`Source has invalid name: ${validation.invalidReason}`);
+        return {
+            type: 'error',
+            errorType: 'Source has invalid name',
+            invalidReason: validation.invalidReason,
+        };
     }
 
     const existingSource = getSource(source.name);
@@ -74,23 +86,37 @@ export const addSource = async (url: SourceUrl): Promise<AddSourceResult> => {
     return { type: 'success', source, apps };
 };
 
-const isRemovableSource = (
-    sourceName?: SourceName,
-): sourceName is SourceName => {
-    if (!sourceName || allStandardSourceNames.includes(sourceName)) {
-        throw new Error('The official or local source shall not be removed.');
+export type ValidatedSource = {
+    name: string;
+    invalidReason: string | null;
+    isStandard: boolean;
+};
+
+export const validateSourceName = (name?: string): ValidatedSource => {
+    let invalidReason: string | null = null;
+    let isStandard: boolean = false;
+
+    if (!name || name.length === 0) {
+        invalidReason = 'Empty or missing name';
+        name = '';
+    } else if (allStandardSourceNames.includes(name)) {
+        invalidReason = 'Uses standard source name';
+        isStandard = true;
+    } else if (!/^[A-Za-z0-9][A-Za-z0-9._ -]*$/.test(name)) {
+        invalidReason = 'Contains illegal name elements';
     }
 
-    return true;
+    return { name, invalidReason, isStandard };
 };
 
 const removeSourceDirectory = (sourceName: SourceName) =>
     fs.rm(getAppsRootDir(sourceName), { recursive: true, force: true });
 
 export const removeSource = async (sourceName?: SourceName) => {
-    if (isRemovableSource(sourceName)) {
-        await removeSourceDirectory(sourceName);
+    const validatedSource = validateSourceName(sourceName);
+    if (!validatedSource.invalidReason) {
+        await removeSourceDirectory(validatedSource.name);
 
-        removeFromSourceList(sourceName);
+        removeFromSourceList(validatedSource.name);
     }
 };

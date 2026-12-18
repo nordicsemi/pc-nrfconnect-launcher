@@ -32,9 +32,13 @@ import {
 
 const showError = (url: string, addSourceError: AddSourceError): AnyAction => {
     switch (addSourceError.errorType) {
-        case 'Official sources cannot be added':
+        case 'Standard sources cannot be added':
             return ErrorDialogActions.showDialog(
-                `The url \`${url}\` points to the official source and that cannot be added again.`,
+                `The url \`${url}\` points to a standard source which cannot be added again.`,
+            );
+        case 'Source has invalid name':
+            return ErrorDialogActions.showDialog(
+                `The url \`${url}\` points to a source with an invalid name: ${addSourceError.invalidReason}.`,
             );
         case 'Source already exists':
             return ErrorDialogActions.showDialog(
