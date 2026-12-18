@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`ReleaseNotesDialog is displayed for an uninstalled app 1`] = `
 <body
@@ -204,7 +204,7 @@ exports[`ReleaseNotesDialog is displayed for an updatable app 1`] = `
 exports[`ReleaseNotesDialog is hidden again after closing the dialog 1`] = `
 <body
   class=""
-  style="padding-right: 0px;"
+  style=""
 >
   <div />
 </body>

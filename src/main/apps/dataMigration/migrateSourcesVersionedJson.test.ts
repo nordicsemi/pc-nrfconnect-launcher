@@ -12,7 +12,9 @@ import {
 import { migrateSourcesVersionedJson } from './migrateSourcesVersionedJson';
 import { readV1SourcesFile } from './sourcesVersionedJsonV1';
 
-jest.mock('./sourcesVersionedJsonV1');
+jest.mock('./sourcesVersionedJsonV1', () => ({
+    readV1SourcesFile: jest.fn(),
+}));
 jest.mock('../sources/sourcesVersionedJson');
 jest.mock('../sources/sources');
 
@@ -49,7 +51,7 @@ describe('migrating sources-versioned.json from V1 to V2', () => {
 
         migrateSourcesVersionedJson();
 
-        expect(writeSourcesVersionedJson).toBeCalledWith({
+        expect(writeSourcesVersionedJson).toHaveBeenCalledWith({
             v1: [
                 {
                     name: 'official',
@@ -94,8 +96,8 @@ describe('migrating sources-versioned.json from V1 to V2', () => {
 
         migrateSourcesVersionedJson();
 
-        expect(writeSourcesVersionedJson).not.toBeCalled();
-        expect(getAllSources).not.toBeCalled();
+        expect(writeSourcesVersionedJson).not.toHaveBeenCalled();
+        expect(getAllSources).not.toHaveBeenCalled();
     });
 
     it('does nothing if there already is a v2', () => {
@@ -103,7 +105,7 @@ describe('migrating sources-versioned.json from V1 to V2', () => {
 
         migrateSourcesVersionedJson();
 
-        expect(writeSourcesVersionedJson).not.toBeCalled();
-        expect(getAllSources).not.toBeCalled();
+        expect(writeSourcesVersionedJson).not.toHaveBeenCalled();
+        expect(getAllSources).not.toHaveBeenCalled();
     });
 });

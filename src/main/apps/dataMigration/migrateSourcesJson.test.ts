@@ -43,7 +43,7 @@ describe('migrating sources.json', () => {
         migrateSourcesJson();
 
         // Assert
-        expect(mockedWriteSchemedJsonFile).toBeCalledWith(
+        expect(mockedWriteSchemedJsonFile).toHaveBeenCalledWith(
             expect.anything(),
             expect.anything(),
             newSourceVersionedJsonContent,
@@ -55,7 +55,7 @@ describe('migrating sources.json', () => {
 
         migrateSourcesJson();
 
-        expect(mockedReadSchemedJsonFile).not.toBeCalled();
+        expect(mockedReadSchemedJsonFile).not.toHaveBeenCalled();
     });
 
     it('should do nothing if sources-versioned.json already exists', () => {
@@ -63,6 +63,6 @@ describe('migrating sources.json', () => {
 
         migrateSourcesJson();
 
-        expect(mockedReadSchemedJsonFile).not.toBeCalled();
+        expect(mockedReadSchemedJsonFile).not.toHaveBeenCalled();
     });
 });

@@ -15,7 +15,7 @@ const logFormat = format.combine(
     format.printf(
         ({ timestamp, level, message, ...extra }) =>
             `${timestamp} ${level.toUpperCase()} ${message} ${
-                extra.length > 0 ? JSON.stringify(extra) : ''
+                Object.keys(extra).length > 0 ? JSON.stringify(extra) : ''
             }`,
     ),
 );

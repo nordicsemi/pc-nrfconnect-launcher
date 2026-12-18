@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`SettingsView should render check for updates completed, with everything up to date 1`] = `
 <body
@@ -717,7 +717,7 @@ exports[`SettingsView should render check for updates completed, with updates av
 exports[`SettingsView should render the token information 1`] = `
 <body
   class=""
-  style="padding-right: 0px;"
+  style=""
 >
   <div>
     <div

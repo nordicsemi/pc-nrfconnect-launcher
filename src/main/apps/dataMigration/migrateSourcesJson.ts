@@ -16,7 +16,7 @@ import { writeV1SourcesFile } from './sourcesVersionedJsonV1';
 export const oldSourcesJsonPath = () =>
     path.join(getAppsExternalDir(), 'sources.json');
 
-const oldSourcesJsonSchema = z.record(z.string(), z.string().url());
+const oldSourcesJsonSchema = z.record(z.string(), z.url());
 
 export const migrateSourcesJson = () => {
     if (

@@ -37,7 +37,7 @@ export const readJsonFile = <T>(filePath: string, defaultValue?: T) => {
         throw new Error(`Unable to parse ${filePath}: ${describeError(error)}`);
     }
 };
-export const readSchemedJsonFile = <T extends z.ZodTypeAny>(
+export const readSchemedJsonFile = <T extends z.ZodType>(
     filePath: string,
     schema: T,
     defaultValue?: z.infer<T>,
@@ -175,7 +175,7 @@ export const writeFile = (filePath: string, data: string) => {
 export const writeJsonFile = (filePath: string, jsonData: unknown) =>
     writeFile(filePath, JSON.stringify(jsonData, undefined, 2));
 
-export const writeSchemedJsonFile = <T extends z.ZodTypeAny>(
+export const writeSchemedJsonFile = <T extends z.ZodType>(
     filePath: string,
     schema: T,
     jsonData: z.infer<T>,
