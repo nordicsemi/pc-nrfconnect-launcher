@@ -18,7 +18,6 @@ export { LOCAL, OFFICIAL, type SourceName };
 export const allStandardSourceNames: SourceName[] = [OFFICIAL, LOCAL];
 
 export type SourceUrl = UrlString;
-
 export type Source = { name: SourceName; url: SourceUrl };
 
 export type SourceWithError = { source: Source; reason?: string };

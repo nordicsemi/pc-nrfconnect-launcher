@@ -13,6 +13,7 @@ describe('validateSourceName', () => {
         name => {
             const validation = validateSourceName(name);
             expect(validation.invalidReason).toBeFalsy();
+            expect(validation.isStandard).toBeFalsy();
         },
     );
 
@@ -27,6 +28,7 @@ describe('validateSourceName', () => {
         name => {
             const validation = validateSourceName(name);
             expect(validation.invalidReason).toBeTruthy();
+            expect(validation.isStandard).toBeFalsy();
         },
     );
 });
