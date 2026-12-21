@@ -27,11 +27,11 @@ jest.mock('../../../common/persistedStore', () => ({
 
 jest.mock('../../../ipc/apps', () => ({
     ...jest.requireActual('../../../ipc/apps'),
-    inMain: { installDownloadableAppWithResult: jest.fn() },
+    inMain: { installDownloadableApp: jest.fn() },
 }));
 
 const installDownloadableAppInMain =
-    appsInMain.installDownloadableAppWithResult as jest.Mock;
+    appsInMain.installDownloadableApp as jest.Mock;
 
 const app = createUninstalledTestApp('failing-app');
 

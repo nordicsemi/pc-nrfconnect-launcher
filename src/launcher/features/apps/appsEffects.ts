@@ -183,10 +183,7 @@ const install =
                 !version || version === app.latestVersion,
             );
 
-            result = await appsInMain.installDownloadableAppWithResult(
-                app,
-                version,
-            );
+            result = await appsInMain.installDownloadableApp(app, version);
         } catch (error) {
             result = failedDownloadableAppInstall(
                 'Unexpected error.',
