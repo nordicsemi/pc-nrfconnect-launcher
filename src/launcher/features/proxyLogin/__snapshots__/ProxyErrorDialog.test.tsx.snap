@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`ProxyErrorDialog is displayed after users canceled the login 1`] = `
 <body
@@ -78,7 +78,7 @@ exports[`ProxyErrorDialog is displayed after users canceled the login 1`] = `
 exports[`ProxyErrorDialog is hidden again after users confirmed the login 1`] = `
 <body
   class=""
-  style="padding-right: 0px;"
+  style=""
 >
   <div />
 </body>

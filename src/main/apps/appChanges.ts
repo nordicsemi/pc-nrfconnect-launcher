@@ -7,9 +7,9 @@
 import { createDisposableTempDir } from '@nordicsemiconductor/pc-nrfconnect-shared/main';
 import { dialog } from 'electron';
 import { moveFile } from 'move-file';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import shasum from 'shasum';
 
 import { inRenderer as appInstallProgress } from '../../ipc/appInstallProgress';
 import {
@@ -215,18 +215,21 @@ export const removeDownloadableApp = async (app: AppSpec) => {
     await moveFile(appPath, path.join(tempDir.path, 'to-be-deleted'));
 };
 
-const verifyShasum = (filePath: string, expectedShasum?: string) => {
-    let buffer: Buffer;
+const verifyShasum = async (filePath: string, expectedShasum?: string) => {
+    const hasher = crypto.createHash('sha1');
     try {
-        buffer = fs.readFileSync(filePath);
+        // eslint-disable-next-line no-restricted-syntax
+        for await (const chunk of fs.createReadStream(filePath)) {
+            hasher.update(chunk);
+        }
     } catch (error) {
         throw new InstallDownloadableAppError(
             'Failed to read the downloaded app.',
             error,
         );
     }
+    const computedShasum = hasher.digest('hex');
 
-    const computedShasum = shasum(buffer);
     if (expectedShasum != null && expectedShasum !== computedShasum) {
         throw new InstallDownloadableAppError(
             'The downloaded app is corrupted.',
@@ -291,7 +294,7 @@ const download = async (app: AppSpec, version?: string) => {
         throw error;
     }
 
-    verifyShasum(packageFilePath, versionToInstall.shasum);
+    await verifyShasum(packageFilePath, versionToInstall.shasum);
 
     return {
         packageFilePath,

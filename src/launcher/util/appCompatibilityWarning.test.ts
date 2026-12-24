@@ -126,7 +126,7 @@ describe('check compatibility of an app with the launcher', () => {
             await checkJLinkRequirements(app('3.0.1'), '5.0.0');
             await checkJLinkRequirements(app('3.0.2'), '5.0.0');
 
-            expect(mockedGetSandbox).toBeCalledTimes(3);
+            expect(mockedGetSandbox).toHaveBeenCalledTimes(3);
         });
     });
 

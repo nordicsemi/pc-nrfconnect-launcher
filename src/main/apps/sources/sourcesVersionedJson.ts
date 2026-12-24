@@ -20,7 +20,7 @@ export const sourcesVersionedJsonPath = () =>
 const sourcesSchema = z.array(
     z.object({
         name: z.string(),
-        url: z.string().url(),
+        url: z.url(),
     }),
 );
 

@@ -86,19 +86,12 @@ export const addSource = async (url: SourceUrl): Promise<AddSourceResult> => {
     return { type: 'success', source, apps };
 };
 
-export type ValidatedSource = {
-    name: string;
-    invalidReason: string | null;
-    isStandard: boolean;
-};
-
-export const validateSourceName = (name?: string): ValidatedSource => {
+export const validateSourceName = (name: string) => {
     let invalidReason: string | null = null;
-    let isStandard: boolean = false;
+    let isStandard = false;
 
-    if (!name || name.length === 0) {
-        invalidReason = 'Empty or missing name';
-        name = '';
+    if (name.length === 0) {
+        invalidReason = 'Empty name';
     } else if (allStandardSourceNames.includes(name)) {
         invalidReason = 'Uses standard source name';
         isStandard = true;
@@ -106,17 +99,17 @@ export const validateSourceName = (name?: string): ValidatedSource => {
         invalidReason = 'Contains illegal name elements';
     }
 
-    return { name, invalidReason, isStandard };
+    return { invalidReason, isStandard };
 };
 
 const removeSourceDirectory = (sourceName: SourceName) =>
     fs.rm(getAppsRootDir(sourceName), { recursive: true, force: true });
 
-export const removeSource = async (sourceName?: SourceName) => {
+export const removeSource = async (sourceName: SourceName) => {
     const validatedSource = validateSourceName(sourceName);
     if (!validatedSource.invalidReason) {
-        await removeSourceDirectory(validatedSource.name);
+        await removeSourceDirectory(sourceName);
 
-        removeFromSourceList(validatedSource.name);
+        removeFromSourceList(sourceName);
     }
 };

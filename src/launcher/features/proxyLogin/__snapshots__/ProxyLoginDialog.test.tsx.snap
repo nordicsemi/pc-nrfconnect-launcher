@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`ProxyLoginDialog is displayed after a login is requested 1`] = `
 <body
@@ -113,7 +113,7 @@ exports[`ProxyLoginDialog is initially invisible 1`] = `
 exports[`ProxyLoginDialog is invisible after users cancel the login 1`] = `
 <body
   class=""
-  style="padding-right: 0px;"
+  style=""
 >
   <div />
 </body>
@@ -122,7 +122,7 @@ exports[`ProxyLoginDialog is invisible after users cancel the login 1`] = `
 exports[`ProxyLoginDialog is invisible after users enter username and password 1`] = `
 <body
   class=""
-  style="padding-right: 0px;"
+  style=""
 >
   <div />
 </body>
