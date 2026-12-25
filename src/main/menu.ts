@@ -4,20 +4,30 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-4-Clause
  */
 
-import { type BaseWindow, Menu, type MenuItem } from 'electron';
+import {
+    type BaseWindow,
+    Menu,
+    type MenuItem,
+    type MenuItemConstructorOptions,
+} from 'electron';
 
 const isMac = process.platform === 'darwin';
 
-export default () =>
-    Menu.buildFromTemplate([
+export default () => {
+    const template: MenuItemConstructorOptions[] = [
+        ...(isMac ? [{ role: 'appMenu' as const }] : []),
         {
             label: '&File',
             submenu: [
-                {
-                    label: '&Quit nRF Connect for Desktop',
-                    accelerator: 'CmdOrCtrl+Q',
-                    role: 'quit',
-                },
+                ...(!isMac
+                    ? [
+                          {
+                              label: '&Quit nRF Connect for Desktop',
+                              accelerator: 'CmdOrCtrl+Q',
+                              role: 'quit' as const,
+                          },
+                      ]
+                    : []),
                 {
                     label: '&Close Window',
                     accelerator: 'CmdOrCtrl+W',
@@ -74,4 +84,7 @@ export default () =>
         {
             role: 'windowMenu',
         },
-    ]);
+    ];
+
+    return Menu.buildFromTemplate(template);
+};
